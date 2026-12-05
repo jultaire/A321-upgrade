@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="A321 CMD">
+<meta name="theme-color" content="#0b2a55">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>A321 Captain Upgrade</title>
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:400;src:url('fonts/barlow-condensed-latin-400-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:500;src:url('fonts/barlow-condensed-latin-500-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:600;src:url('fonts/barlow-condensed-latin-600-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:700;src:url('fonts/barlow-condensed-latin-700-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:800;src:url('fonts/barlow-condensed-latin-800-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Semi Condensed';font-weight:400;src:url('fonts/barlow-semi-condensed-latin-400-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Semi Condensed';font-weight:500;src:url('fonts/barlow-semi-condensed-latin-500-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Semi Condensed';font-weight:600;src:url('fonts/barlow-semi-condensed-latin-600-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Semi Condensed';font-weight:700;src:url('fonts/barlow-semi-condensed-latin-700-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Semi Condensed';font-weight:800;src:url('fonts/barlow-semi-condensed-latin-800-normal.woff2') format('woff2')}
+:root { --navy: #0b2a55; --navy2: #123f78; --deep: #061730; --cyan: #27bde6; --bg: #dbe6f2; --ink: #0d1b2e; --muted: #4a5d78; --line: #b8cce4;
+  --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif; --semi: 'Barlow Semi Condensed', -apple-system, sans-serif;
+  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--semi); font-weight: 500; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-height: 100vh; }
+button, input { font: inherit; }
+a { color: inherit; text-decoration: none; }
+.top { position: sticky; top: 0; z-index: 20; background: linear-gradient(160deg, var(--deep), var(--navy) 60%, var(--navy2)); color: #fff;
+  border-bottom: 4px solid var(--cyan); padding: calc(var(--st) + 8px) 12px 10px; display: flex; align-items: center; gap: 10px; min-height: 60px; }
+.top h1 { margin: 0; flex: 1; min-width: 0; font-family: var(--cond); font-weight: 800; font-size: 23px; line-height: 1.02; text-transform: uppercase; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.top .code { font-family: var(--cond); font-weight: 800; color: var(--cyan); font-size: 28px; flex: none; }
+.ib { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 0; background: rgba(255,255,255,0.12); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.ib svg { width: 24px; height: 24px; }
+.wrap { padding: 12px 12px calc(var(--sb) + 24px); max-width: 1200px; margin: 0 auto; }
+.search { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 0 14px; min-height: 54px; }
+.search input { flex: 1; border: 0; outline: 0; font-size: 20px; background: transparent; color: var(--ink); min-width: 0; }
+.search svg { width: 22px; height: 22px; color: var(--muted); flex: none; }
+.tiles { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+@media (min-width: 700px) { .tiles { grid-template-columns: 1fr 1fr; } }
+.tile { display: flex; flex-direction: column; gap: 4px; padding: 18px 16px; border-radius: 16px; color: #fff; min-height: 110px; justify-content: flex-end; box-shadow: 0 2px 8px rgba(10,35,70,0.18); }
+.tile b { font-family: var(--cond); font-size: 32px; line-height: 1; text-transform: uppercase; }
+.tile span { font-size: 17px; opacity: 0.92; }
+h2.lab { font-family: var(--cond); font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 22px 2px 8px; }
+.row { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; border: 1.5px solid #cddcee; min-height: 60px; }
+.row .c { font-family: var(--cond); font-weight: 800; font-size: 23px; flex: none; min-width: 84px; }
+.row .t { font-family: var(--cond); font-weight: 700; font-size: 22px; line-height: 1.1; color: var(--navy); text-transform: uppercase; flex: 1; }
+.row .s { display: block; font-family: var(--semi); font-weight: 500; text-transform: none; font-size: 16px; color: var(--muted); margin-top: 2px; }
+.sec { border-radius: 16px; overflow: hidden; margin-bottom: 16px; background: #eef4fb; box-shadow: 0 1px 4px rgba(10,35,70,0.15); }
+.sec > header { padding: 14px 16px; color: #fff; }
+.sec > header b { display: block; font-family: var(--cond); font-size: 30px; line-height: 1; text-transform: uppercase; }
+.sec > header span { font-size: 17px; opacity: 0.92; }
+.sec .list { padding: 10px; }
+.sec .list .row { margin-bottom: 8px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; background: #c9ddf3; border-bottom: 1.5px solid #a9c5e6; scrollbar-width: none; position: sticky; z-index: 15; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; padding: 8px 12px; border-radius: 20px; background: #fff; color: var(--navy); font-family: var(--cond); font-weight: 700; font-size: 18px; text-transform: uppercase; border: 1.5px solid #a9c5e6; white-space: nowrap; }
+.chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.cardsW { width: 100%; margin: 0 auto; }
+.cards { display: block; transform-origin: top left; }
+.cards.two { column-count: 2; column-gap: 12px; }
+.cards .card { break-inside: avoid; margin-bottom: 12px; display: flex; flex-direction: column; scroll-margin-top: 130px; }
+.cards .card > section { flex: none !important; }
+.ill svg { width: 100%; height: auto; display: block; }
+.refs { margin-top: 6px; padding: 12px 14px; background: #c9ddf3; border-radius: 12px; font-size: 16px; line-height: 1.35; color: var(--navy); }
+.nav2 { display: flex; gap: 10px; margin-top: 12px; }
+.btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 10px 14px; border-radius: 12px; border: 0; background: var(--navy); color: #fff;
+  font-family: var(--cond); font-weight: 700; font-size: 21px; text-transform: uppercase; text-align: center; line-height: 1.05; }
+.btn.alt { background: #fff; color: var(--navy); border: 2px solid var(--navy); }
+.btn.ok { background: #15803d; } .btn.ko { background: #b91c1c; }
+.res { display: block; background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; border: 1.5px solid #cddcee; }
+.res .h { display: flex; gap: 10px; align-items: baseline; }
+.res .h b { font-family: var(--cond); font-size: 20px; color: #1d5fa8; flex: none; }
+.res .h span { font-family: var(--cond); font-weight: 700; font-size: 20px; text-transform: uppercase; color: var(--navy); }
+.res .st { font-size: 16px; color: var(--muted); margin-top: 2px; }
+.res p { margin: 6px 0 0; font-size: 18px; line-height: 1.35; }
+mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 2px; }
+.empty { text-align: center; color: var(--muted); font-size: 18px; padding: 30px 10px; }
+/* quiz */
+.deck { display: block; border-radius: 16px; padding: 16px; color: #fff; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(10,35,70,0.18); }
+.deck b { display: block; font-family: var(--cond); font-size: 28px; line-height: 1.02; text-transform: uppercase; }
+.deck span { display: block; font-size: 17px; opacity: 0.92; margin-top: 3px; }
+.stats { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.stats i { font-style: normal; background: rgba(255,255,255,0.18); border-radius: 8px; padding: 4px 9px; font-size: 16px; font-weight: 600; }
+.panel { background: #fff; border-radius: 16px; padding: 16px; border: 1.5px solid #cddcee; margin-bottom: 12px; }
+.panel h3 { margin: 0 0 10px; font-family: var(--cond); font-size: 22px; text-transform: uppercase; color: var(--navy); }
+.note { background: #fff4d6; border: 1.5px solid #f0c674; color: #5a3d03; border-radius: 12px; padding: 10px 12px; font-size: 17px; line-height: 1.35; margin-bottom: 12px; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick .chip { font-size: 17px; }
+.bar { height: 8px; border-radius: 4px; background: #c9ddf3; overflow: hidden; margin: 4px 0 14px; }
+.bar i { display: block; height: 100%; background: var(--cyan); }
+.q { font-family: var(--cond); font-weight: 700; font-size: 28px; line-height: 1.12; color: var(--navy); margin: 0 0 14px; }
+.qsrc { font-size: 15px; color: var(--muted); margin: -6px 0 12px; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--cond); font-weight: 700; }
+.opt { display: block; width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 10px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-size: 20px; line-height: 1.3; color: var(--ink); }
+.opt.right { border-color: #15803d; background: #e8f7ee; } .opt.wrong { border-color: #b91c1c; background: #fdecec; }
+.ans { background: #fff; border-radius: 14px; border: 2px solid #9fd3b2; padding: 14px 16px; font-size: 20px; line-height: 1.35; margin-bottom: 12px; }
+.ans ol { margin: 0; padding-left: 24px; } .ans li { margin-bottom: 6px; }
+.why { font-size: 18px; line-height: 1.35; color: #1f3352; background: #eaf2fb; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+.ref { font-size: 16px; color: var(--muted); margin-bottom: 14px; }
+.ref a { color: #1d5fa8; text-decoration: underline; }
+.mc { font-style: italic; color: #4a5d78; margin: 10px 0 4px; font-size: 18px; }
+.mi { display: flex; align-items: baseline; gap: 6px; font-family: var(--cond); font-size: 22px; font-weight: 600; line-height: 1.25; padding: 3px 0; }
+.mi b { font-weight: 800; color: var(--navy); text-align: right; }
+.mi .dots { flex: 1; border-bottom: 2px dotted #9fb3cc; transform: translateY(-5px); min-width: 12px; }
+.score { text-align: center; padding: 24px 10px; }
+.score b { display: block; font-family: var(--cond); font-size: 64px; color: var(--navy); line-height: 1; }
+.login { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 30px 22px calc(var(--sb) + 30px); background: linear-gradient(170deg, var(--deep), var(--navy) 55%, var(--navy2)); color: #fff; }
+.login h1 { margin: 0; font-family: var(--cond); font-size: 52px; line-height: 0.95; text-transform: uppercase; }
+.login p { margin: 0; font-size: 18px; opacity: 0.9; }
+.login input[type=password] { width: 100%; min-height: 56px; border-radius: 12px; border: 0; padding: 0 16px; font-size: 22px; }
+.login label { display: flex; gap: 10px; align-items: center; font-size: 18px; }
+.login label input { width: 24px; height: 24px; }
+.login .btn { flex: none; }
+.panel .btn { width: 100%; }
+.login .err { color: #fca5a5; font-size: 18px; min-height: 22px; }
+.toast { position: fixed; left: 12px; right: 12px; bottom: calc(var(--sb) + 12px); background: var(--navy); color: #fff; border-radius: 12px; padding: 14px 16px; font-size: 18px; z-index: 50; box-shadow: 0 4px 16px rgba(0,0,0,0.3); display: flex; gap: 10px; align-items: center; }
+.toast button { margin-left: auto; background: var(--cyan); color: var(--navy); border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
+<script>
+'use strict';
+var ITER = 310000, VERSION = '0186bb941b';
+var D = null, IDX = null, $app = document.getElementById('app');
+var LS = {
+  get: function (k, d) { try { var v = localStorage.getItem('a321.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem('a321.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function norm(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+var ICON = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',
+  starOn: '<svg viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>'
+};
+
+/* ---------- crypto ---------- */
+function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+function unb64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+var BLOB = null;
+function loadBlob() {
+  if (BLOB) return Promise.resolve(BLOB);
+  return fetch('data.enc').then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }).then(function (ab) { BLOB = new Uint8Array(ab); return BLOB; });
+}
+function deriveKey(pw, salt) {
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+  });
+}
+function decrypt(key, blob) {
+  var iv = blob.slice(20, 32), ct = blob.slice(32);
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct).then(function (plain) {
+    var ds = new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(ds).text();
+  }).then(function (t) { return JSON.parse(t); });
+}
+function start() {
+  loadBlob().then(function (blob) {
+    var saved = LS.get('key', null);
+    if (!saved) return login(blob);
+    return crypto.subtle.importKey('raw', unb64(saved), { name: 'AES-GCM' }, false, ['decrypt'])
+      .then(function (k) { return decrypt(k, blob); }).then(ready).catch(function () { LS.set('key', null); login(blob); });
+  }).catch(function () {
+    $app.innerHTML = '<div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Impossible de charger les données. Ouvre l’app une première fois avec du réseau.</p></div>';
+  });
+}
+function login(blob) {
+  $app.innerHTML = '<form class="login" id="lf"><h1>A321<br>Captain<br>Upgrade</h1><p>Contenu chiffré. Entre ton mot de passe.</p>' +
+    '<input type="password" id="pw" autocomplete="current-password" placeholder="Mot de passe">' +
+    '<label><input type="checkbox" id="rem" checked> Rester connecté sur cet appareil</label>' +
+    '<button class="btn" style="background:#27bde6;color:#0b2a55" type="submit">Ouvrir</button><div class="err" id="err"></div></form>';
+  document.getElementById('lf').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pw = document.getElementById('pw').value, err = document.getElementById('err');
+    err.textContent = 'Déchiffrement…';
+    var key;
+    deriveKey(pw, blob.slice(4, 20)).then(function (k) { key = k; return decrypt(k, blob); }).then(function (d) {
+      if (document.getElementById('rem').checked) crypto.subtle.exportKey('raw', key).then(function (raw) { LS.set('key', b64(raw)); });
+      ready(d);
+    }).catch(function () { err.textContent = 'Mot de passe incorrect.'; });
+  });
+}
+
+/* ---------- data ---------- */
+var FICHE_ORDER = [], SEC = {};
+function ready(d) {
+  D = d; FICHE_ORDER = []; IDX = [];
+  d.colls.forEach(function (c) { c.sections.forEach(function (s) { SEC[c.id + '/' + s.id] = s; s.codes.forEach(function (code) { FICHE_ORDER.push(code); }); }); });
+  Object.keys(d.fiches).forEach(function (code) {
+    var f = d.fiches[code];
+    f.idx.forEach(function (e) { IDX.push({ code: code, sid: e[0], st: e[1], text: e[2], n: norm(f.code + ' ' + f.title + ' ' + e[1] + ' ' + e[2]), nt: norm(f.title + ' ' + e[1]) }); });
+  });
+  window.addEventListener('hashchange', route);
+  window.addEventListener('resize', fit);
+  route();
+}
+function topbar(title, opts) {
+  opts = opts || {};
+  var left = opts.back ? '<a class="ib" href="' + opts.back + '" aria-label="Retour">' + ICON.back + '</a>' : '';
+  var code = opts.code ? '<span class="code">' + esc(opts.code) + '</span>' : '';
+  var right = (opts.right || '') + (opts.home ? '<a class="ib" href="#/" aria-label="Accueil">' + ICON.home + '</a>' : '');
+  return '<div class="top">' + left + code + '<h1>' + esc(title) + '</h1>' + right + '</div>';
+}
+function route() {
+  var h = location.hash.replace(/^#\/?/, '').split('/');
+  window.scrollTo(0, 0);
+  if (!h[0]) return home();
+  if (h[0] === 'c') return coll(h[1]);
+  if (h[0] === 'f') return fiche(decodeURIComponent(h[1]), h[2]);
+  if (h[0] === 'search') return search();
+  if (h[0] === 'fav') return favs();
+  if (h[0] === 'quiz') return h[1] ? deck(h[1]) : quizHome();
+  if (h[0] === 'play') return play();
+  home();
+}
+function ficheRow(code) {
+  var f = D.fiches[code], s = SEC[f.coll + '/' + f.sec];
+  return '<a class="row" href="#/f/' + encodeURIComponent(code) + '"><span class="c" style="color:' + s.color + '">' + esc(code.replace('A321-', '').replace('CMD-', '')) + '</span>' +
+    '<span class="t">' + esc(f.title) + '</span></a>';
+}
+
+/* ---------- views ---------- */
+function home() {
+  var tiles = D.colls.map(function (c) {
+    var n = c.sections.reduce(function (a, s) { return a + s.codes.length; }, 0);
+    var bg = c.id === 'a321' ? 'linear-gradient(135deg,#0f766e,#1d5fa8)' : 'linear-gradient(135deg,#6d28d9,#1d5fa8)';
+    return '<a class="tile" style="background:' + bg + '" href="#/c/' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.sub) + ' · ' + n + ' fiches</span></a>';
+  }).join('');
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · examens · rappel des fiches</span></a>';
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/fav"><b>Favoris</b><span>' + LS.get('fav', []).length + ' fiche(s) marquée(s) ★</span></a>';
+  var rec = LS.get('recent', []).filter(function (c) { return D.fiches[c]; });
+  $app.innerHTML = topbar('A321 Captain Upgrade') + '<div class="wrap"><a class="search" href="#/search">' + ICON.search + '<input readonly placeholder="Rechercher : VLE, MedLink, 1,25 %…"></a>' +
+    '<div class="tiles">' + tiles + '</div>' + (rec.length ? '<h2 class="lab">Récemment consultées</h2>' + rec.map(ficheRow).join('') : '') +
+    '<p style="text-align:center;color:#4a5d78;font-size:14px;margin-top:24px">Aide-mémoire non officiel — contenu du ' + esc(D.built) + ' · v' + VERSION + '<br>Vérifier l’effectivité et les publications applicables.</p></div>';
+}
+function coll(cid) {
+  var c = D.colls.filter(function (x) { return x.id === cid; })[0];
+  if (!c) return home();
+  $app.innerHTML = topbar(c.name, { back: '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' + c.sections.map(function (s) {
+    return '<div class="sec"><header style="background:' + s.color + '"><b>' + esc(s.name) + '</b><span>' + esc(s.sub) + '</span></header><div class="list">' + s.codes.map(ficheRow).join('') + '</div></div>';
+  }).join('') + '</div>';
+}
+var CUR = null;
+function fiche(code, sid) {
+  var f = D.fiches[code];
+  if (!f) return home();
+  CUR = code;
+  var rec = LS.get('recent', []).filter(function (c) { return c !== code; }); rec.unshift(code); LS.set('recent', rec.slice(0, 6));
+  var fav = LS.get('fav', []), on = fav.indexOf(code) >= 0;
+  var s = SEC[f.coll + '/' + f.sec];
+  var i = FICHE_ORDER.indexOf(code), prev = FICHE_ORDER[i - 1], next = FICHE_ORDER[i + 1];
+  var nav = '<div class="nav2">' + (prev ? '<a class="btn alt" href="#/f/' + encodeURIComponent(prev) + '">◀ ' + esc(prev) + '</a>' : '') +
+    (next ? '<a class="btn alt" href="#/f/' + encodeURIComponent(next) + '">' + esc(next) + ' ▶</a>' : '') + '</div>';
+  var hasQ = D.decks.some(function (d) { return d.bysec && d.cards.some(function (c) { return c.sec === code; }); });
+  $app.innerHTML = topbar(f.title, { back: '#/c/' + f.coll, code: code.replace('A321-', '').replace('CMD-', ''),
+      right: '<button class="ib" id="favb" aria-label="Favori">' + (on ? ICON.starOn : ICON.star) + '</button>' }) +
+    '<div style="background:' + s.color + ';color:#fff;padding:6px 14px;font-family:var(--cond);font-weight:800;font-size:18px;letter-spacing:.05em;text-transform:uppercase">' + esc(s.name) + '</div>' +
+    '<nav class="chips" id="chips">' + f.toc.map(function (t) { return '<button class="chip" data-s="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</nav>' +
+    '<div class="wrap"><div class="cardsW" id="cw"><div class="cards" id="cards">' + f.html + '</div></div>' +
+    (f.refs.length ? '<div class="refs"><b>Références :</b> ' + f.refs.map(esc).join(' · ') + '</div>' : '') +
+    (hasQ ? '<div class="nav2"><a class="btn" style="background:#b91c1c" href="#/quiz/' + (f.coll === 'a321' ? 'fa321' : 'fcmd') + '?f=' + encodeURIComponent(code) + '">Réviser cette fiche</a></div>' : '') + nav + '</div>';
+  document.getElementById('favb').addEventListener('click', function () {
+    var fv = LS.get('fav', []), k = fv.indexOf(code);
+    if (k >= 0) fv.splice(k, 1); else fv.push(code);
+    LS.set('fav', fv); this.innerHTML = k >= 0 ? ICON.star : ICON.starOn;
+  });
+  var chips = document.getElementById('chips');
+  chips.style.top = (document.querySelector('.top').offsetHeight) + 'px';
+  chips.addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    var el = document.getElementById(code + '-' + b.getAttribute('data-s'));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  fit();
+  if (sid) { var el = document.getElementById(code + '-' + sid); if (el) setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 60); }
+}
+function fit() {
+  var w = document.getElementById('cw'), c = document.getElementById('cards');
+  if (!w || !c) return;
+  var W = w.clientWidth, two = W >= 900;
+  var z = two ? Math.max(0.9, Math.min(1.2, W / 880)) : Math.max(0.88, Math.min(1.2, W / 420));
+  c.classList.toggle('two', two);
+  c.style.zoom = z;
+  c.style.width = (W / z) + 'px';
+  var tp = document.querySelector('.top'), ch = document.getElementById('chips');
+  var off = (tp ? tp.offsetHeight : 0) + (ch ? ch.offsetHeight : 0) + 8;
+  Array.prototype.forEach.call(c.querySelectorAll('.card'), function (el) { el.style.scrollMarginTop = (off / z) + 'px'; });
+}
+var SQ = '';
+function search() {
+  $app.innerHTML = topbar('Recherche', { back: '#/', home: false }) + '<div class="wrap"><div class="search">' + ICON.search +
+    '<input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Mot, valeur, sigle…" value="' + esc(SQ) + '"></div><div id="sr" style="margin-top:12px"></div></div>';
+  var inp = document.getElementById('sq');
+  inp.addEventListener('input', function () { SQ = inp.value; runSearch(); });
+  inp.focus(); runSearch();
+}
+function runSearch() {
+  var out = document.getElementById('sr'), q = norm(SQ).trim();
+  if (q.length < 2) { out.innerHTML = '<div class="empty">Tape au moins 2 caractères.<br>Exemples : « VLE », « medlink », « ACK RLS », « 1,25 », « TESTRA ».</div>'; return; }
+  var terms = q.split(/\s+/).filter(Boolean), hits = [];
+  IDX.forEach(function (e) {
+    for (var i = 0; i < terms.length; i++) if (e.n.indexOf(terms[i]) < 0) return;
+    var sc = 0; terms.forEach(function (t) { if (e.nt.indexOf(t) >= 0) sc += 3; }); hits.push([sc, e]);
+  });
+  hits.sort(function (a, b) { return b[0] - a[0]; });
+  if (!hits.length) { out.innerHTML = '<div class="empty">Aucun résultat.</div>'; return; }
+  out.innerHTML = '<p style="margin:0 2px 8px;color:#4a5d78;font-size:16px">' + hits.length + ' résultat(s)</p>' + hits.slice(0, 80).map(function (h) {
+    var e = h[1], f = D.fiches[e.code], t = e.text, nt = norm(t), p = nt.indexOf(terms[0]);
+    var a = Math.max(0, p - 60), snip = (a > 0 ? '…' : '') + t.slice(a, a + 180) + (t.length > a + 180 ? '…' : '');
+    var hs = esc(snip);
+    terms.forEach(function (term) {
+      var ns = norm(hs), k = ns.indexOf(term);
+      if (k >= 0 && term.length > 1) hs = hs.slice(0, k) + '<mark>' + hs.slice(k, k + term.length) + '</mark>' + hs.slice(k + term.length);
+    });
+    return '<a class="res" href="#/f/' + encodeURIComponent(e.code) + '/' + e.sid + '"><div class="h"><b>' + esc(e.code) + '</b><span>' + esc(f.title) + '</span></div>' +
+      '<div class="st">' + esc(e.st) + '</div>' + (p >= 0 ? '<p>' + hs + '</p>' : '') + '</a>';
+  }).join('');
+}
+function favs() {
+  var fv = LS.get('fav', []).filter(function (c) { return D.fiches[c]; });
+  $app.innerHTML = topbar('Favoris', { back: '#/' }) + '<div class="wrap">' + (fv.length ? fv.map(ficheRow).join('') : '<div class="empty">Aucun favori.<br>Touche ★ en haut d’une fiche pour l’ajouter ici.</div>') + '</div>';
+}
+
+/* ---------- quiz ---------- */
+var BOX = [0, 1, 3, 7, 14, 30], DAY = 86400000;
+function qs() { return LS.get('q', {}); }
+function deckStats(d, cards) {
+  var st = qs(), now = Date.now(), nw = 0, due = 0, ok = 0, bad = 0;
+  cards.forEach(function (c) { var r = st[c.id]; if (!r) nw++; else { if (r.d <= now) due++; if (r.b >= 3) ok++; if (r.w) bad++; } });
+  return { n: cards.length, nw: nw, due: due, ok: ok, bad: bad };
+}
+function quizHome() {
+  $app.innerHTML = topbar('Quiz & révision', { back: '#/' }) + '<div class="wrap">' + D.decks.map(function (d) {
+    var s = deckStats(d, d.cards);
+    return '<a class="deck" style="background:' + d.color + '" href="#/quiz/' + d.id + '"><b>' + esc(d.name) + '</b><span>' + esc(d.sub) + '</span>' +
+      '<div class="stats"><i>' + s.n + ' questions</i><i>' + s.nw + ' nouvelles</i><i>' + s.due + ' à revoir</i><i>' + s.ok + ' acquises</i>' + (s.bad ? '<i>' + s.bad + ' erreurs</i>' : '') + '</div></a>';
+  }).join('') + '<p style="color:#4a5d78;font-size:15px;line-height:1.4">Répétition espacée : une question réussie revient dans 1, 3, 7, 14 puis 30 jours ; une erreur revient tout de suite. La progression reste sur cet appareil.</p></div>';
+}
+var SEL = {}, PLAY = null;
+function deck(id) {
+  var parts = id.split('?'), did = parts[0], d = D.decks.filter(function (x) { return x.id === did; })[0];
+  if (!d) return quizHome();
+  if (parts[1] && parts[1].indexOf('f=') === 0) { SEL[did] = [decodeURIComponent(parts[1].slice(2))]; }
+  var sel = SEL[did] || [];
+  var pool = d.bysec && sel.length ? d.cards.filter(function (c) { return sel.indexOf(c.sec) >= 0; }) : d.cards;
+  var s = deckStats(d, pool);
+  var pick = '';
+  if (d.bysec) {
+    var cid = did === 'fa321' ? 'a321' : 'cmd', c = D.colls.filter(function (x) { return x.id === cid; })[0];
+    pick = '<div class="panel"><h3>Fiches à réviser</h3><div class="pick" id="pick"><button class="chip' + (sel.length ? '' : ' on') + '" data-c="">Toutes</button>' +
+      c.sections.map(function (sc) { return sc.codes.map(function (code) { return '<button class="chip' + (sel.indexOf(code) >= 0 ? ' on' : '') + '" data-c="' + code + '" style="' + (sel.indexOf(code) >= 0 ? '' : 'border-color:' + sc.color + ';color:' + sc.color) + '">' + esc(code.replace('A321-', '').replace('CMD-', '')) + '</button>'; }).join(''); }).join('') + '</div></div>';
+  }
+  $app.innerHTML = topbar(d.name, { back: '#/quiz' }) + '<div class="wrap">' + (d.note ? '<div class="note">' + esc(d.note) + '</div>' : '') + pick +
+    '<div class="panel"><h3>' + s.n + ' questions</h3><div class="stats" style="margin:0 0 14px"><i style="background:#e4eef9">' + s.nw + ' nouvelles</i><i style="background:#e4eef9">' + s.due + ' à revoir</i><i style="background:#e4eef9">' + s.ok + ' acquises</i><i style="background:#fdecec">' + s.bad + ' erreurs</i></div>' +
+    '<div style="display:flex;flex-direction:column;gap:10px"><button class="btn" data-m="smart">Session — 15 questions</button>' +
+    '<button class="btn alt" data-m="bad"' + (s.bad ? '' : ' disabled style="opacity:.45"') + '>Mes erreurs (' + s.bad + ')</button>' +
+    '<button class="btn alt" data-m="all">Tout, au hasard (' + s.n + ')</button></div></div></div>';
+  var pk = document.getElementById('pick');
+  if (pk) pk.addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    var code = b.getAttribute('data-c'), cur = SEL[did] || [];
+    if (!code) cur = []; else { var k = cur.indexOf(code); if (k >= 0) cur.splice(k, 1); else cur.push(code); }
+    SEL[did] = cur; history.replaceState(null, '', '#/quiz/' + did); deck(did);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-m]'), function (b) {
+    b.addEventListener('click', function () { startPlay(d, pool, b.getAttribute('data-m')); });
+  });
+}
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function startPlay(d, pool, mode) {
+  var st = qs(), now = Date.now(), q;
+  if (mode === 'bad') q = shuffle(pool.filter(function (c) { return st[c.id] && st[c.id].w; }));
+  else if (mode === 'all') q = shuffle(pool.slice());
+  else {
+    var due = pool.filter(function (c) { return st[c.id] && st[c.id].d <= now; }).sort(function (a, b) { return st[a.id].d - st[b.id].d; });
+    var nw = shuffle(pool.filter(function (c) { return !st[c.id]; }));
+    var rest = shuffle(pool.filter(function (c) { return st[c.id] && st[c.id].d > now; }));
+    q = due.concat(nw, rest).slice(0, 15);
+  }
+  if (!q.length) return;
+  PLAY = { deck: d, q: q, i: 0, ok: 0, wrong: [], shown: false, picked: null };
+  location.hash = '#/play';
+}
+function grade(card, good) {
+  var st = qs(), r = st[card.id] || { b: 0, d: 0, w: false };
+  if (good) { r.b = Math.min(5, r.b + 1); r.d = Date.now() + BOX[r.b] * DAY; r.w = false; }
+  else { r.b = 0; r.d = Date.now(); r.w = true; }
+  st[card.id] = r; LS.set('q', st);
+}
+function play() {
+  if (!PLAY) return quizHome();
+  var P = PLAY, d = P.deck;
+  if (P.i >= P.q.length) {
+    var pct = Math.round(100 * P.ok / P.q.length);
+    $app.innerHTML = topbar(d.name, { back: '#/quiz/' + d.id }) + '<div class="wrap"><div class="panel score"><b>' + P.ok + ' / ' + P.q.length + '</b><p style="font-size:20px">' + pct + ' %</p></div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px">' + (P.wrong.length ? '<button class="btn ko" id="redo">Reprendre les ' + P.wrong.length + ' erreur(s)</button>' : '') +
+      '<a class="btn" href="#/quiz/' + d.id + '">Nouvelle session</a><a class="btn alt" href="#/quiz">Tous les quiz</a></div></div>';
+    var rb = document.getElementById('redo');
+    if (rb) rb.addEventListener('click', function () { PLAY = { deck: d, q: shuffle(P.wrong.slice()), i: 0, ok: 0, wrong: [], shown: false, picked: null }; play(); });
+    return;
+  }
+  var c = P.q[P.i];
+  var head = topbar(d.name, { back: '#/quiz/' + d.id }) + '<div class="wrap"><div style="display:flex;justify-content:space-between;font-family:var(--cond);font-weight:700;font-size:18px;color:#4a5d78"><span>Question ' + (P.i + 1) + ' / ' + P.q.length + '</span><span>' + P.ok + ' ✓</span></div>' +
+    '<div class="bar"><i style="width:' + (100 * P.i / P.q.length) + '%"></i></div>';
+  var src = c.ref && c.kind !== 'mcq' && c.sec ? '<div class="qsrc">' + esc(c.ref) + '</div>' : '';
+  var body = '<div class="panel">' + src + '<p class="q">' + esc(c.q) + '</p>';
+  var after = '<div class="why"' + (c.why ? '' : ' hidden') + '>' + esc(c.why || '') + '</div>' +
+    '<div class="ref">Source : ' + esc(c.ref || '') + (c.link ? ' · <a href="#/f/' + c.link.split('/').map(encodeURIComponent).join('/') + '">ouvrir la fiche</a>' : '') + '</div>';
+  if (c.kind === 'mcq') {
+    if (!P.order || P.order.id !== c.id) P.order = { id: c.id, o: shuffle(c.opts.map(function (_, i) { return i; })) };
+    body += P.order.o.map(function (i) {
+      var cls = '';
+      if (P.picked !== null) { if (i === c.ok) cls = ' right'; else if (i === P.picked) cls = ' wrong'; }
+      return '<button class="opt' + cls + '" data-i="' + i + '"' + (P.picked !== null ? ' disabled' : '') + '>' + esc(c.opts[i]) + '</button>';
+    }).join('');
+    if (P.picked !== null) body += (P.picked === c.ok ? '<p style="color:#15803d;font-weight:700;font-size:20px;margin:4px 0 10px">Bonne réponse.</p>' : '<p style="color:#b91c1c;font-weight:700;font-size:20px;margin:4px 0 10px">Pas tout à fait.</p>') + after + '<button class="btn" id="nx">Suivant</button>';
+  } else {
+    if (!P.shown) body += '<button class="btn" id="show">Voir la réponse</button>';
+    else body += '<div class="ans">' + c.a + '</div>' + after + '<div style="display:flex;gap:10px"><button class="btn ko" id="no">À revoir</button><button class="btn ok" id="yes">Je savais</button></div>';
+  }
+  $app.innerHTML = head + body + '</div></div>';
+  function nextQ(good) { if (good) P.ok++; else P.wrong.push(c); P.i++; P.shown = false; P.picked = null; window.scrollTo(0, 0); play(); }
+  Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (b) {
+    b.addEventListener('click', function () { if (P.picked !== null) return; P.picked = +b.getAttribute('data-i'); grade(c, P.picked === c.ok); play(); });
+  });
+  var x;
+  if ((x = document.getElementById('nx'))) x.addEventListener('click', function () { var good = P.picked === c.ok; if (good) P.ok++; else P.wrong.push(c); P.i++; P.picked = null; window.scrollTo(0, 0); play(); });
+  if ((x = document.getElementById('show'))) x.addEventListener('click', function () { P.shown = true; play(); });
+  if ((x = document.getElementById('yes'))) x.addEventListener('click', function () { grade(c, true); nextQ(true); });
+  if ((x = document.getElementById('no'))) x.addEventListener('click', function () { grade(c, false); nextQ(false); });
+}
+
+/* ---------- service worker ---------- */
+if ('serviceWorker' in navigator) {
+  var hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController) return;
+    var t = document.createElement('div'); t.className = 'toast';
+    t.innerHTML = '<span>Nouvelle version des fiches disponible.</span><button>Recharger</button>';
+    t.querySelector('button').addEventListener('click', function () { location.reload(); });
+    document.body.appendChild(t);
+  });
+}
+start();
+</script>
+</body>
+</html>
