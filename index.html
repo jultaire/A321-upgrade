@@ -117,7 +117,7 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 2px; 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '0186bb941b';
+var ITER = 310000, VERSION = '9ab39c1524';
 var D = null, IDX = null, $app = document.getElementById('app');
 var LS = {
   get: function (k, d) { try { var v = localStorage.getItem('a321.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -222,7 +222,7 @@ function ficheRow(code) {
 function home() {
   var tiles = D.colls.map(function (c) {
     var n = c.sections.reduce(function (a, s) { return a + s.codes.length; }, 0);
-    var bg = c.id === 'a321' ? 'linear-gradient(135deg,#0f766e,#1d5fa8)' : 'linear-gradient(135deg,#6d28d9,#1d5fa8)';
+    var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)' }[c.id] || 'linear-gradient(135deg,#475569,#1d5fa8)';
     return '<a class="tile" style="background:' + bg + '" href="#/c/' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.sub) + ' · ' + n + ' fiches</span></a>';
   }).join('');
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · examens · rappel des fiches</span></a>';
@@ -257,7 +257,7 @@ function fiche(code, sid) {
     '<nav class="chips" id="chips">' + f.toc.map(function (t) { return '<button class="chip" data-s="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</nav>' +
     '<div class="wrap"><div class="cardsW" id="cw"><div class="cards" id="cards">' + f.html + '</div></div>' +
     (f.refs.length ? '<div class="refs"><b>Références :</b> ' + f.refs.map(esc).join(' · ') + '</div>' : '') +
-    (hasQ ? '<div class="nav2"><a class="btn" style="background:#b91c1c" href="#/quiz/' + (f.coll === 'a321' ? 'fa321' : 'fcmd') + '?f=' + encodeURIComponent(code) + '">Réviser cette fiche</a></div>' : '') + nav + '</div>';
+    (hasQ ? '<div class="nav2"><a class="btn" style="background:#b91c1c" href="#/quiz/' + ('f' + f.coll) + '?f=' + encodeURIComponent(code) + '">Réviser cette fiche</a></div>' : '') + nav + '</div>';
   document.getElementById('favb').addEventListener('click', function () {
     var fv = LS.get('fav', []), k = fv.indexOf(code);
     if (k >= 0) fv.splice(k, 1); else fv.push(code);
@@ -345,7 +345,7 @@ function deck(id) {
   var s = deckStats(d, pool);
   var pick = '';
   if (d.bysec) {
-    var cid = did === 'fa321' ? 'a321' : 'cmd', c = D.colls.filter(function (x) { return x.id === cid; })[0];
+    var cid = did.slice(1), c = D.colls.filter(function (x) { return x.id === cid; })[0];
     pick = '<div class="panel"><h3>Fiches à réviser</h3><div class="pick" id="pick"><button class="chip' + (sel.length ? '' : ' on') + '" data-c="">Toutes</button>' +
       c.sections.map(function (sc) { return sc.codes.map(function (code) { return '<button class="chip' + (sel.indexOf(code) >= 0 ? ' on' : '') + '" data-c="' + code + '" style="' + (sel.indexOf(code) >= 0 ? '' : 'border-color:' + sc.color + ';color:' + sc.color) + '">' + esc(code.replace('A321-', '').replace('CMD-', '')) + '</button>'; }).join(''); }).join('') + '</div></div>';
   }
