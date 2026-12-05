@@ -111,13 +111,20 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 2px; 
 .login .err { color: #fca5a5; font-size: 18px; min-height: 22px; }
 .toast { position: fixed; left: 12px; right: 12px; bottom: calc(var(--sb) + 12px); background: var(--navy); color: #fff; border-radius: 12px; padding: 14px 16px; font-size: 18px; z-index: 50; box-shadow: 0 4px 16px rgba(0,0,0,0.3); display: flex; gap: 10px; align-items: center; }
 .toast button { margin-left: auto; background: var(--cyan); color: var(--navy); border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 700; }
+
+.lb { position: fixed; inset: 0; z-index: 100; background: rgba(4,10,24,.96); overflow: auto; -webkit-overflow-scrolling: touch; }
+.lb img { display: block; width: 100%; height: auto; margin: 56px 0 24px; transition: width .2s; }
+.lb.z img { width: 230%; }
+.lb .x { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; z-index: 101; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #ffffff; color: #0b2a55; font-size: 24px; font-weight: 800; }
+.lb .h { position: fixed; top: calc(18px + env(safe-area-inset-top)); left: 14px; color: #cfe0f5; font: 600 15px/1.2 var(--cond, sans-serif); }
+#cards figure img { cursor: zoom-in; }
 </style>
 </head>
 <body>
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '9ab39c1524';
+var ITER = 310000, VERSION = 'adcf5731dc';
 var D = null, IDX = null, $app = document.getElementById('app');
 var LS = {
   get: function (k, d) { try { var v = localStorage.getItem('a321.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -222,7 +229,7 @@ function ficheRow(code) {
 function home() {
   var tiles = D.colls.map(function (c) {
     var n = c.sections.reduce(function (a, s) { return a + s.codes.length; }, 0);
-    var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)' }[c.id] || 'linear-gradient(135deg,#475569,#1d5fa8)';
+    var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)', etlb: 'linear-gradient(135deg,#0369a1,#0b2a55)' }[c.id] || 'linear-gradient(135deg,#475569,#1d5fa8)';
     return '<a class="tile" style="background:' + bg + '" href="#/c/' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.sub) + ' · ' + n + ' fiches</span></a>';
   }).join('');
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · examens · rappel des fiches</span></a>';
@@ -442,6 +449,17 @@ if ('serviceWorker' in navigator) {
   });
 }
 start();
+
+document.addEventListener('click', function (e) {
+  var im = e.target.closest && e.target.closest('#cards figure img');
+  if (!im) return;
+  var lb = document.createElement('div'); lb.className = 'lb';
+  lb.innerHTML = '<span class="h">Touche l’image pour zoomer</span><button class="x" aria-label="Fermer">×</button><img alt="" src="' + im.getAttribute('src') + '">';
+  document.body.appendChild(lb);
+  lb.querySelector('.x').addEventListener('click', function () { lb.remove(); });
+  lb.querySelector('img').addEventListener('click', function () { lb.classList.toggle('z'); });
+  window.addEventListener('hashchange', function h() { lb.remove(); window.removeEventListener('hashchange', h); });
+});
 </script>
 </body>
 </html>
