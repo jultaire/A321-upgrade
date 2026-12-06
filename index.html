@@ -189,7 +189,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'c94857ae3e';
+var ITER = 310000, VERSION = '05b7d6cf60';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -400,7 +400,7 @@ function hydrate(root) {
 function home() {
   var tiles = D.colls.map(function (c) {
     var n = c.sections.reduce(function (a, s) { return a + s.codes.length; }, 0);
-    var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)', etlb: 'linear-gradient(135deg,#0369a1,#0b2a55)', prep: 'linear-gradient(135deg,#991b1b,#0f766e)', cc: 'linear-gradient(135deg,#0b2a55,#b91c1c)' }[c.id] || 'linear-gradient(135deg,#475569,#1d5fa8)';
+    var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)', etlb: 'linear-gradient(135deg,#0369a1,#0b2a55)', prep: 'linear-gradient(135deg,#991b1b,#0f766e)', cc: 'linear-gradient(135deg,#0b2a55,#b91c1c)', nat: 'linear-gradient(135deg,#0c4a6e,#0e7490)' }[c.id] || 'linear-gradient(135deg,#475569,#1d5fa8)';
     return '<a class="tile" style="background:' + bg + '" href="#/c/' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.sub) + ' · ' + n + ' fiches</span></a>';
   }).join('');
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · examens · rappel des fiches</span></a>';
@@ -419,7 +419,7 @@ function coll(cid) {
   var c = D.colls.filter(function (x) { return x.id === cid; })[0];
   if (!c) return home();
   $app.innerHTML = topbar(c.name, { back: '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' +
-    (cid === 'prep' ? '<a class="search" href="#/search/sim" style="margin-bottom:14px">' + ICON.search + '<input readonly placeholder="Rechercher dans SIM PREP"></a>' : '') + c.sections.map(function (s) {
+    (SCOPES[cid === 'prep' ? 'sim' : cid] ? '<a class="search" href="#/search/' + (cid === 'prep' ? 'sim' : cid) + '" style="margin-bottom:14px">' + ICON.search + '<input readonly placeholder="Rechercher dans ' + SCOPES[cid === 'prep' ? 'sim' : cid].label + '"></a>' : '') + c.sections.map(function (s) {
     return '<div class="sec"><header style="background:' + s.color + '"><b>' + esc(s.name) + '</b><span>' + esc(s.sub) + '</span></header><div class="list">' + s.codes.map(ficheRow).join('') + '</div></div>';
   }).join('') + '</div>';
 }
@@ -501,7 +501,7 @@ function fit() {
   var off = (tp ? tp.offsetHeight : 0) + (ch ? ch.offsetHeight : 0) + 8;
   Array.prototype.forEach.call(c.querySelectorAll('.card'), function (el) { el.style.scrollMarginTop = (off / z) + 'px'; });
 }
-var XRE = /\b(?:BM-\d{2}|CC-[A-Z]\d|CC-00|CMD-\d{2}[A-C]?|MX-\d{2}[A-D]?|ET-\d{2}|SP-\d{2}|LP-\d{2}|A321-[A-Z0-9]+(?:-[A-Z0-9]+)?)\b/g;
+var XRE = /\b(?:BM-\d{2}|NAT-\d{2}|CC-[A-Z]\d|CC-00|CMD-\d{2}[A-C]?|MX-\d{2}[A-D]?|ET-\d{2}|SP-\d{2}|LP-\d{2}|A321-[A-Z0-9]+(?:-[A-Z0-9]+)?)\b/g;
 function linkify(root, self) {
   if (!root) return;
   var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
@@ -522,7 +522,7 @@ function linkify(root, self) {
   });
 }
 var SQ = '', SCOPE = '';
-var SCOPES = { sim: { label: 'SIM PREP', back: '#/c/prep', ex: '« RAT », « TLIM », « BRACE », « 17,5 », « TESTRA »', test: function (code) { var f = D.fiches[code]; return !!f && f.coll === 'prep' && /^(sim|bm)/.test(f.sec); } } };
+var SCOPES = { nat: { label: 'NAT', back: '#/c/nat', ex: '« RCL », « SLOP », « 7600 », « H5420 », « TMI »', test: function (code) { var f = D.fiches[code]; return !!f && f.coll === 'nat'; } }, sim: { label: 'SIM PREP', back: '#/c/prep', ex: '« RAT », « TLIM », « BRACE », « 17,5 », « TESTRA »', test: function (code) { var f = D.fiches[code]; return !!f && f.coll === 'prep' && /^(sim|bm)/.test(f.sec); } } };
 function search(scope) {
   SCOPE = SCOPES[scope] ? scope : '';
   var sc = SCOPES[SCOPE];
