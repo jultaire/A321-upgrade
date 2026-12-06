@@ -151,6 +151,7 @@ a.xref { color: #1d5fa8; text-decoration: underline; text-underline-offset: 2px;
 .mineShown { background: #f3f7fc; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 18px; line-height: 1.35; white-space: pre-wrap; }
 .mineShown b { display: block; font-family: var(--cond); text-transform: uppercase; color: var(--muted); font-size: 16px; }
 .tools { display: flex; flex-direction: column; gap: 10px; }
+.qctx { font-family: var(--cond); font-weight: 700; font-size: 15px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; line-height: 1.2; }
 /* Command Course: tracking, notes, timer, quiz links */
 .st0 { --c: #94a3b8; } .st1 { --c: #0369a1; } .st2 { --c: #b45309; } .st3 { --c: #6d28d9; } .st4 { --c: #15803d; }
 .pill { display: inline-block; font-family: var(--cond); font-weight: 800; font-size: 15px; letter-spacing: .03em; text-transform: uppercase; color: #fff; background: var(--c); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
@@ -181,7 +182,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'b26de53024';
+var ITER = 310000, VERSION = '39e5532ef5';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -309,6 +310,7 @@ function ficheRow(code) {
   return '<a class="row" href="#/f/' + encodeURIComponent(code) + '"><span class="c" style="color:' + s.color + '">' + esc(code.replace('A321-', '').replace('CMD-', '')) + '</span>' +
     '<span class="t">' + esc(f.title) + '</span>' + stPill(code, true) + '</a>';
 }
+function mdq(t) { return esc(t || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
 /* ---------- personal tracking (Command Course) ---------- */
 var STL = ['Pas étudié', 'Étudié', 'Rappel avec aide', 'Rappel autonome', 'READY'];
 function trkAll() { return LS.get('trk', {}); }
@@ -684,7 +686,7 @@ function play() {
     var pct = Math.round(100 * P.ok / P.q.length);
     var verdict = pct >= 90 ? 'Excellent' : pct >= 80 ? 'Très bien' : pct >= 70 ? 'À consolider' : 'À retravailler';
     var wl = P.wrong.length ? '<div class="panel"><h3>À revoir (' + P.wrong.length + ')</h3>' + P.wrong.map(function (c) {
-      return '<div class="wrongItem"><div>' + esc(c.q) + '</div><b>' + esc(c.ta ? c.ta.join(' · ') : (c.kind === 'mcq' ? c.opts[c.ok] : '')) + '</b>' +
+      return '<div class="wrongItem"><div>' + mdq(c.q) + '</div><b>' + esc(c.ta ? c.ta.join(' · ') : (c.kind === 'mcq' ? c.opts[c.ok] : '')) + '</b>' +
         (c.link ? ' <a href="#/f/' + c.link.split('/').map(encodeURIComponent).join('/') + '">fiche</a>' : '') + '</div>';
     }).join('') + '</div>' : '';
     $app.innerHTML = topbar(d.name, { back: '#/quiz/' + d.id }) + '<div class="wrap"><div class="panel score"><p style="font-family:var(--cond);font-weight:800;text-transform:uppercase;color:#4a5d78;margin:0">Note finale</p><b>' + P.ok + ' / ' + P.q.length + '</b><p style="font-size:26px;margin:4px 0 0;font-weight:700">' + pct + ' %</p><p style="font-size:20px;margin:2px 0 0">' + verdict + '</p>' +
@@ -699,7 +701,7 @@ function play() {
   var head = topbar(d.name, { back: '#/quiz/' + d.id }) + '<div class="wrap"><div style="display:flex;justify-content:space-between;font-family:var(--cond);font-weight:700;font-size:18px;color:#4a5d78"><span>Question ' + (P.i + 1) + ' / ' + P.q.length + '</span><span>' + P.ok + ' ✓</span></div>' +
     '<div class="bar"><i style="width:' + (100 * P.i / P.q.length) + '%"></i></div>';
   var src = c.ref && c.kind !== 'mcq' && c.sec ? '<div class="qsrc">' + esc(c.ref) + '</div>' : '';
-  var body = '<div class="panel">' + src + (c.qh ? c.qh : '<p class="q">' + esc(c.q) + '</p>');
+  var body = '<div class="panel">' + src + (c.qh ? c.qh : (c.ctx ? '<p class="qctx">' + esc(c.ctx) + '</p>' : '') + '<p class="q">' + mdq(c.q) + '</p>');
   var after = '<div class="why"' + (c.why ? '' : ' hidden') + '>' + esc(c.why || '') + '</div>' +
     '<div class="ref">Source : ' + esc(c.ref || '') + (c.link ? ' · <a href="#/f/' + c.link.split('/').map(encodeURIComponent).join('/') + '">ouvrir la fiche</a>' : '') + '</div>';
   if (c.kind === 'mcq') {
