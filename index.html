@@ -151,9 +151,29 @@ a.xref { color: #1d5fa8; text-decoration: underline; text-underline-offset: 2px;
 .mineShown { background: #f3f7fc; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 18px; line-height: 1.35; white-space: pre-wrap; }
 .mineShown b { display: block; font-family: var(--cond); text-transform: uppercase; color: var(--muted); font-size: 16px; }
 .tools { display: flex; flex-direction: column; gap: 10px; }
+/* Command Course: tracking, notes, timer, quiz links */
+.st0 { --c: #94a3b8; } .st1 { --c: #0369a1; } .st2 { --c: #b45309; } .st3 { --c: #6d28d9; } .st4 { --c: #15803d; }
+.pill { display: inline-block; font-family: var(--cond); font-weight: 800; font-size: 15px; letter-spacing: .03em; text-transform: uppercase; color: #fff; background: var(--c); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.row .pill { flex: none; font-size: 13px; padding: 2px 8px; }
+.trk { display: flex; flex-direction: column; gap: 6px; }
+.trk a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid #cddcee; background: #fff; text-decoration: none; color: var(--ink); font-size: 19px; line-height: 1.2; }
+.trk a span { flex: 1; } .trk a b { font-family: var(--cond); color: var(--navy); font-size: 18px; flex: none; min-width: 74px; }
+.trk .sum { font-size: 17px; color: var(--muted); margin: 2px 2px 4px; }
+.mytrk .sts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.mytrk .sts button { flex: 1 1 40%; min-height: 46px; border-radius: 10px; border: 2px solid var(--c); background: #fff; color: var(--c); font-family: var(--cond); font-weight: 800; font-size: 17px; text-transform: uppercase; }
+.mytrk .sts button.on { background: var(--c); color: #fff; }
+.mytrk textarea { width: 100%; min-height: 130px; border-radius: 10px; border: 1.5px solid #9fb6d3; padding: 10px; font: 500 18px/1.35 var(--semi); color: var(--ink); background: #fbfdff; box-sizing: border-box; }
+.mytrk .meta { font-size: 15px; color: var(--muted); margin-top: 6px; }
+.chrono { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.chrono .t { font-family: var(--cond); font-size: 54px; font-weight: 800; text-align: center; color: var(--navy); line-height: 1; }
+.chrono .t.over { color: #b91c1c; } .chrono .bar { height: 10px; border-radius: 5px; background: #e2e8f0; overflow: hidden; } .chrono .bar i { display: block; height: 100%; width: 0; background: #15803d; }
+.chrono .bt { display: flex; gap: 10px; }
+.qlinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.qlinks a { flex: 1 1 45%; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 6px 10px; border-radius: 10px; color: #fff; text-decoration: none; font-family: var(--cond); font-weight: 800; font-size: 17px; text-transform: uppercase; text-align: center; line-height: 1.05; }
+@media print { .top, #chips, .nav2, .mytrk, .tools, .qlinks, .chrono, .refs + .nav2 { display: none !important; } html.dark #app { filter: none; } body { background: #fff; } }
 html.dark, html.dark body { background: #0e1726; }
 html.dark #app { filter: invert(1) hue-rotate(180deg); }
-html.dark #app img, html.dark #app .top, html.dark #app .tile, html.dark #app .deck, html.dark #app .login, html.dark #app .btn:not(.alt), html.dark #app .sec > header { filter: invert(1) hue-rotate(180deg); }
+html.dark #app img, html.dark #app .top, html.dark #app .tile, html.dark #app .deck, html.dark #app .login, html.dark #app .btn:not(.alt), html.dark #app .sec > header, html.dark #app .pill, html.dark #app .qlinks a, html.dark #app .mytrk .sts button.on { filter: invert(1) hue-rotate(180deg); }
 html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { filter: none; }
 </style>
 </head>
@@ -161,7 +181,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '2c1b6893da';
+var ITER = 310000, VERSION = '940755f70b';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -287,14 +307,80 @@ function renderRoute() {
 function ficheRow(code) {
   var f = D.fiches[code], s = SEC[f.coll + '/' + f.sec];
   return '<a class="row" href="#/f/' + encodeURIComponent(code) + '"><span class="c" style="color:' + s.color + '">' + esc(code.replace('A321-', '').replace('CMD-', '')) + '</span>' +
-    '<span class="t">' + esc(f.title) + '</span></a>';
+    '<span class="t">' + esc(f.title) + '</span>' + stPill(code, true) + '</a>';
+}
+/* ---------- personal tracking (Command Course) ---------- */
+var STL = ['Pas étudié', 'Étudié', 'Rappel avec aide', 'Rappel autonome', 'READY'];
+function trkAll() { return LS.get('trk', {}); }
+function trkGet(code) { return trkAll()[code] || { s: 0, n: '', d: '' }; }
+function trkSet(code, patch) {
+  var a = trkAll(), r = a[code] || { s: 0, n: '', d: '' };
+  Object.keys(patch).forEach(function (k) { r[k] = patch[k]; });
+  r.d = new Date().toISOString().slice(0, 10); a[code] = r; LS.set('trk', a);
+}
+function stPill(code, onlySet) {
+  var r = trkAll()[code];
+  if (!r || (!r.s && onlySet)) return '';
+  return '<span class="pill st' + (r.s || 0) + '">' + STL[r.s || 0] + '</span>';
+}
+function myTrk(code) {
+  var r = trkGet(code);
+  return '<div class="panel mytrk" id="mytrk"><h3>Mon suivi</h3><div class="sts">' + STL.map(function (l, i) {
+    return '<button class="st' + i + (r.s === i ? ' on' : '') + '" data-st="' + i + '">' + l + '</button>'; }).join('') + '</div>' +
+    '<textarea id="mynote" placeholder="Notes personnelles, réponse de l’instructeur, points à revoir…">' + esc(r.n || '') + '</textarea>' +
+    '<div class="meta" id="mymeta">' + (r.d ? 'Dernière mise à jour : ' + r.d : 'Statut et notes restent sur cet appareil (inclus dans l’export).') + '</div></div>';
+}
+function bindTrk(code) {
+  var p = document.getElementById('mytrk'); if (!p) return;
+  p.querySelector('.sts').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    trkSet(code, { s: +b.getAttribute('data-st') });
+    Array.prototype.forEach.call(p.querySelectorAll('.sts button'), function (x) { x.classList.toggle('on', x === b); });
+    document.getElementById('mymeta').textContent = 'Dernière mise à jour : ' + trkGet(code).d;
+  });
+  var t = document.getElementById('mynote'), tm = null;
+  t.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { trkSet(code, { n: t.value }); document.getElementById('mymeta').textContent = 'Enregistré · ' + trkGet(code).d; }, 400); });
+}
+function hydrate(root) {
+  if (!root) return;
+  Array.prototype.forEach.call(root.querySelectorAll('.trk'), function (el) {
+    var items = (el.getAttribute('data-items') || '').split(';').filter(Boolean).map(function (x) { var k = x.indexOf('|'); return [x.slice(0, k), x.slice(k + 1)]; });
+    var n4 = 0, sum = 0;
+    var html = items.map(function (it) {
+      var r = trkGet(it[0]); sum += r.s || 0; if (r.s === 4) n4++;
+      var ok = !!D.fiches[it[0]];
+      return '<a href="' + (ok ? '#/f/' + encodeURIComponent(it[0]) : '#') + '"><b>' + esc(it[0]) + '</b><span>' + esc(it[1]) + '</span><span class="pill st' + (r.s || 0) + '" style="flex:none">' + STL[r.s || 0] + '</span></a>';
+    }).join('');
+    var pct = items.length ? Math.round(100 * sum / (4 * items.length)) : 0;
+    el.innerHTML = '<div class="sum">' + n4 + ' / ' + items.length + ' READY · progression ' + pct + ' %</div>' + html;
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.qlinks'), function (el) {
+    el.innerHTML = (el.getAttribute('data-decks') || '').split(',').map(function (id) {
+      var d = D.decks.filter(function (x) { return x.id === id; })[0];
+      return d ? '<a href="#/quiz/' + d.id + '" style="background:' + d.color + '">Quiz · ' + esc(d.name) + '</a>' : '';
+    }).join('');
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.chrono'), function (el) {
+    var target = +el.getAttribute('data-sec') || 300, t0 = 0, acc = 0, iv = null;
+    el.innerHTML = '<div class="t">0:00</div><div class="bar"><i></i></div><div class="bt"><button class="btn" data-c="go">Démarrer</button><button class="btn alt" data-c="rz">Remettre à 0</button></div>' +
+      '<div style="text-align:center;color:var(--muted);font-size:16px">Cible ' + Math.floor(target / 60) + ':' + ('0' + target % 60).slice(-2) + '</div>';
+    var tx = el.querySelector('.t'), bar = el.querySelector('.bar i'), go = el.querySelector('[data-c=go]');
+    function el2() { return acc + (t0 ? (Date.now() - t0) / 1000 : 0); }
+    function draw() { var v = Math.floor(el2()); tx.textContent = Math.floor(v / 60) + ':' + ('0' + v % 60).slice(-2); tx.classList.toggle('over', v > target); bar.style.width = Math.min(100, 100 * v / target) + '%'; bar.style.background = v > target ? '#b91c1c' : '#15803d'; }
+    go.addEventListener('click', function () {
+      if (t0) { acc = el2(); t0 = 0; clearInterval(iv); go.textContent = 'Reprendre'; }
+      else { t0 = Date.now(); iv = setInterval(function () { if (!document.body.contains(el)) return clearInterval(iv); draw(); }, 250); go.textContent = 'Pause'; }
+    });
+    el.querySelector('[data-c=rz]').addEventListener('click', function () { clearInterval(iv); t0 = 0; acc = 0; go.textContent = 'Démarrer'; draw(); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('[data-act=print]'), function (b) { b.addEventListener('click', function () { window.print(); }); });
 }
 
 /* ---------- views ---------- */
 function home() {
   var tiles = D.colls.map(function (c) {
     var n = c.sections.reduce(function (a, s) { return a + s.codes.length; }, 0);
-    var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)', etlb: 'linear-gradient(135deg,#0369a1,#0b2a55)', prep: 'linear-gradient(135deg,#991b1b,#0f766e)' }[c.id] || 'linear-gradient(135deg,#475569,#1d5fa8)';
+    var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)', etlb: 'linear-gradient(135deg,#0369a1,#0b2a55)', prep: 'linear-gradient(135deg,#991b1b,#0f766e)', cc: 'linear-gradient(135deg,#0b2a55,#b91c1c)' }[c.id] || 'linear-gradient(135deg,#475569,#1d5fa8)';
     return '<a class="tile" style="background:' + bg + '" href="#/c/' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.sub) + ' · ' + n + ' fiches</span></a>';
   }).join('');
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · examens · rappel des fiches</span></a>';
@@ -334,7 +420,7 @@ function fiche(code, sid) {
     '<nav class="chips" id="chips">' + f.toc.map(function (t) { return '<button class="chip" data-s="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</nav>' +
     '<div class="wrap"><div class="cardsW" id="cw"><div class="cards" id="cards">' + f.html + '</div></div>' +
     (f.refs.length ? '<div class="refs"><b>Références :</b> ' + f.refs.map(esc).join(' · ') + '</div>' : '') +
-    (hasQ ? '<div class="nav2"><a class="btn" style="background:#b91c1c" href="#/quiz/' + ('f' + f.coll) + '?f=' + encodeURIComponent(code) + '">Réviser cette fiche</a></div>' : '') + nav + '</div>';
+    (hasQ ? '<div class="nav2"><a class="btn" style="background:#b91c1c" href="#/quiz/' + ('f' + f.coll) + '?f=' + encodeURIComponent(code) + '">Réviser cette fiche</a></div>' : '') + myTrk(code) + nav + '</div>';
   document.getElementById('favb').addEventListener('click', function () {
     var fv = LS.get('fav', []), k = fv.indexOf(code);
     if (k >= 0) fv.splice(k, 1); else fv.push(code);
@@ -348,6 +434,8 @@ function fiche(code, sid) {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   linkify(document.getElementById('cards'), code);
+  hydrate(document.getElementById('cards'));
+  bindTrk(code);
   fit();
   if (sid) { var el = document.getElementById(code + '-' + sid); if (el) setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 60); }
 }
@@ -392,7 +480,7 @@ function fit() {
   var off = (tp ? tp.offsetHeight : 0) + (ch ? ch.offsetHeight : 0) + 8;
   Array.prototype.forEach.call(c.querySelectorAll('.card'), function (el) { el.style.scrollMarginTop = (off / z) + 'px'; });
 }
-var XRE = /\b(?:CMD-\d{2}[A-C]?|MX-\d{2}[A-D]?|ET-\d{2}|SP-\d{2}|LP-\d{2}|A321-[A-Z0-9]+(?:-[A-Z0-9]+)?)\b/g;
+var XRE = /\b(?:CC-[A-Z]\d|CC-00|CMD-\d{2}[A-C]?|MX-\d{2}[A-D]?|ET-\d{2}|SP-\d{2}|LP-\d{2}|A321-[A-Z0-9]+(?:-[A-Z0-9]+)?)\b/g;
 function linkify(root, self) {
   if (!root) return;
   var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
@@ -467,7 +555,7 @@ function quizHome() {
   document.getElementById('impf').addEventListener('change', function (e) { var f = e.target.files[0]; if (f) importProgress(f); });
 }
 function exportProgress() {
-  var data = { app: 'a321-cmd', v: 1, date: new Date().toISOString(), q: LS.get('q', {}), fav: LS.get('fav', []) };
+  var data = { app: 'a321-cmd', v: 1, date: new Date().toISOString(), q: LS.get('q', {}), fav: LS.get('fav', []), trk: LS.get('trk', {}) };
   var name = 'A321-progression-' + data.date.slice(0, 10) + '.json';
   var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   try {
@@ -489,6 +577,11 @@ function importProgress(file) {
     });
     LS.set('q', cur);
     var fv = LS.get('fav', []); (d.fav || []).forEach(function (c) { if (fv.indexOf(c) < 0) fv.push(c); }); LS.set('fav', fv);
+    var tk = LS.get('trk', {}); Object.keys(d.trk || {}).forEach(function (c) {
+      var a = tk[c], b = d.trk[c]; if (!a) { tk[c] = b; return; }
+      var na = a.n || '', nb = b.n || '';
+      tk[c] = { s: Math.max(a.s || 0, b.s || 0), d: (a.d || '') > (b.d || '') ? a.d : b.d, n: na === nb || !nb ? na : (!na ? nb : na + '\n---\n' + nb) };
+    }); LS.set('trk', tk);
     quizHome(); var m2 = document.getElementById('impmsg'); if (m2) m2.textContent = 'Importé : ' + n + ' question(s) mises à jour.';
   }).catch(function () { msg.style.color = '#b91c1c'; msg.textContent = 'Fichier non reconnu.'; });
 }
