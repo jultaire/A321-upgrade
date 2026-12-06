@@ -122,6 +122,18 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 2px; 
 @keyframes slR { from { transform: translateX(-28%); opacity: .2; } to { transform: none; opacity: 1; } }
 @keyframes bump { 0%, 100% { transform: none; } 30% { transform: translateX(-10px); } 60% { transform: translateX(8px); } }
 #app.slideL { animation: slL .22s ease-out; } #app.slideR { animation: slR .22s ease-out; } #app.bump { animation: bump .25s; }
+.qn { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; flex-wrap: wrap; }
+.qn > span { font-family: var(--cond); font-weight: 700; font-size: 19px; color: var(--navy); }
+.qn .chip { margin: 0 0 0 6px; }
+.tans { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.tin { width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 22px; background: #fff; color: var(--ink); }
+.tin:focus { outline: none; border-color: #1d5fa8; }
+.tres { border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 19px; line-height: 1.4; }
+.tres > b { display: block; font-family: var(--cond); text-transform: uppercase; font-size: 21px; margin-bottom: 2px; }
+.tres.good { background: #e7f6ec; color: #14532d; } .tres.bad { background: #fdecec; color: #7f1d1d; }
+.tres s { opacity: .75; }
+.wrongItem { padding: 8px 0; border-top: 1px solid #dde7f3; font-size: 16px; line-height: 1.35; }
+.wrongItem:first-of-type { border-top: 0; } .wrongItem b { color: #7f1d1d; } .wrongItem a { color: #1d5fa8; }
 a.xref { color: #1d5fa8; text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
 .ans h4 { font-family: var(--cond); font-size: 20px; text-transform: uppercase; color: var(--navy); margin: 12px 0 4px; letter-spacing: .02em; }
 .ans h4:first-child { margin-top: 0; }
@@ -149,7 +161,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '439685ad9f';
+var ITER = 310000, VERSION = '2c1b6893da';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -439,9 +451,9 @@ function favs() {
 var BOX = [0, 1, 3, 7, 14, 30], DAY = 86400000;
 function qs() { return LS.get('q', {}); }
 function deckStats(d, cards) {
-  var st = qs(), now = Date.now(), nw = 0, due = 0, ok = 0, bad = 0;
-  cards.forEach(function (c) { var r = st[c.id]; if (!r) nw++; else { if (r.d <= now) due++; if (r.b >= 3) ok++; if (r.w) bad++; } });
-  return { n: cards.length, nw: nw, due: due, ok: ok, bad: bad };
+  var st = qs(), now = Date.now(), nw = 0, due = 0, ok = 0, bad = 0, typed = 0;
+  cards.forEach(function (c) { if (c.ta && !c.qh) typed++; var r = st[c.id]; if (!r) nw++; else { if (r.d <= now) due++; if (r.b >= 3) ok++; if (r.w) bad++; } });
+  return { n: cards.length, nw: nw, due: due, ok: ok, bad: bad, typed: typed };
 }
 function quizHome() {
   $app.innerHTML = topbar('Quiz & révision', { back: '#/' }) + '<div class="wrap">' + D.decks.map(function (d) {
@@ -481,6 +493,7 @@ function importProgress(file) {
   }).catch(function () { msg.style.color = '#b91c1c'; msg.textContent = 'Fichier non reconnu.'; });
 }
 var SEL = {}, PLAY = null;
+function qn() { var v = LS.get('qn', 25); return [10, 25, 50, 0].indexOf(v) >= 0 ? v : 25; }
 function deck(id) {
   var parts = id.split('?'), did = parts[0], d = D.decks.filter(function (x) { return x.id === did; })[0];
   if (!d) return quizHome();
@@ -496,9 +509,13 @@ function deck(id) {
   }
   $app.innerHTML = topbar(d.name, { back: '#/quiz' }) + '<div class="wrap">' + (d.note ? '<div class="note">' + esc(d.note) + '</div>' : '') + pick +
     '<div class="panel"><h3>' + s.n + ' questions</h3><div class="stats" style="margin:0 0 14px"><i style="background:#e4eef9">' + s.nw + ' nouvelles</i><i style="background:#e4eef9">' + s.due + ' à revoir</i><i style="background:#e4eef9">' + s.ok + ' acquises</i><i style="background:#fdecec">' + s.bad + ' erreurs</i></div>' +
-    '<div style="display:flex;flex-direction:column;gap:10px"><button class="btn" data-m="smart">' + (d.ordered ? 'Session — à faire / à revoir' : 'Session — 15 questions') + '</button>' +
+    (d.ordered ? '' : '<div class="qn"><span>Combien de questions ?</span><div id="qn">' + [10, 25, 50, 0].map(function (n) { return '<button class="chip' + (qn() === n ? ' on' : '') + '" data-n="' + n + '">' + (n || 'Toutes') + '</button>'; }).join('') + '</div></div>') +
+    '<div style="display:flex;flex-direction:column;gap:10px"><button class="btn" data-m="smart">' + (d.ordered ? 'Session — à faire / à revoir' : 'Session — priorité à ce qui est à revoir') + '</button>' +
     '<button class="btn alt" data-m="bad"' + (s.bad ? '' : ' disabled style="opacity:.45"') + '>Mes erreurs (' + s.bad + ')</button>' +
-    '<button class="btn alt" data-m="all">' + (d.ordered ? 'Tout, dans l’ordre (' : 'Tout, au hasard (') + s.n + ')</button></div></div></div>';
+    '<button class="btn alt" data-m="all">' + (d.ordered ? 'Tout, dans l’ordre (' + s.n + ')' : 'Au hasard') + '</button></div>' +
+    (s.typed ? '<p style="margin:12px 0 0;color:#4a5d78;font-size:15px">' + s.typed + ' question(s) se répondent par écrit (valeur ou un ou deux mots) : correction automatique.</p>' : '') + '</div></div>';
+  var qnb = document.getElementById('qn');
+  if (qnb) qnb.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; LS.set('qn', +b.getAttribute('data-n')); deck(id); });
   var pk = document.getElementById('pick');
   if (pk) pk.addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return;
@@ -509,6 +526,36 @@ function deck(id) {
   Array.prototype.forEach.call(document.querySelectorAll('[data-m]'), function (b) {
     b.addEventListener('click', function () { startPlay(d, pool, b.getAttribute('data-m')); });
   });
+}
+/* ---------- typed answers ---------- */
+function tNorm(s) {
+  return String(s).replace(/[   ]/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+function tNums(s) {
+  s = tNorm(s).replace(/(\d) (?=\d{3}(?!\d))/g, '$1').replace(/(\d),(\d)/g, '$1.$2').replace(/(^|[^\d])\.(\d)/g, '$10.$2');
+  return (s.match(/\d+(?:\.\d+)?/g) || []).map(parseFloat);
+}
+var STOP = { le: 1, la: 1, les: 1, l: 1, d: 1, de: 1, du: 1, des: 1, un: 1, une: 1, a: 1, au: 1, aux: 1, et: 1, the: 1 };
+function tWords(s) { return tNorm(s).replace(/[’'`´.,;:!?()\[\]«»"\/\-–—*]/g, ' ').split(/\s+/).filter(function (w) { return w && !STOP[w]; }).join(''); }
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+  for (i = 1; i <= a.length; i++) { var q = [i]; for (j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
+  return p[b.length];
+}
+function tMatch(user, exp) {
+  if (!String(user).trim()) return false;
+  var alts = String(exp).split(/\s+ou\s+|\s+or\s+/);
+  if (alts.length > 1 && alts.some(function (a) { return tMatch(user, a); })) return true;
+  var en = tNums(exp);
+  if (en.length) {
+    var un = tNums(user).slice();
+    return en.every(function (n) { var k = un.indexOf(n); if (k >= 0) { un.splice(k, 1); return true; } return n === 0; });
+  }
+  var a = tWords(user), b = tWords(exp);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  return lev(a, b) <= (b.length >= 8 ? 2 : b.length >= 4 ? 1 : 0);
 }
 function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function startPlay(d, pool, mode) {
@@ -524,10 +571,11 @@ function startPlay(d, pool, mode) {
     var due = pool.filter(function (c) { return st[c.id] && st[c.id].d <= now; }).sort(function (a, b) { return st[a.id].d - st[b.id].d; });
     var nw = shuffle(pool.filter(function (c) { return !st[c.id]; }));
     var rest = shuffle(pool.filter(function (c) { return st[c.id] && st[c.id].d > now; }));
-    q = due.concat(nw, rest).slice(0, 15);
+    q = due.concat(nw, rest);
   }
+  if (!d.ordered && qn()) q = q.slice(0, qn());
   if (!q.length) return;
-  PLAY = { deck: d, q: q, i: 0, ok: 0, wrong: [], shown: false, picked: null };
+  PLAY = { deck: d, q: q, i: 0, ok: 0, wrong: [], shown: false, picked: null, tN: 0, tOk: 0 };
   location.hash = '#/play';
 }
 function grade(card, good) {
@@ -541,11 +589,17 @@ function play() {
   var P = PLAY, d = P.deck;
   if (P.i >= P.q.length) {
     var pct = Math.round(100 * P.ok / P.q.length);
-    $app.innerHTML = topbar(d.name, { back: '#/quiz/' + d.id }) + '<div class="wrap"><div class="panel score"><b>' + P.ok + ' / ' + P.q.length + '</b><p style="font-size:20px">' + pct + ' %</p></div>' +
+    var verdict = pct >= 90 ? 'Excellent' : pct >= 80 ? 'Très bien' : pct >= 70 ? 'À consolider' : 'À retravailler';
+    var wl = P.wrong.length ? '<div class="panel"><h3>À revoir (' + P.wrong.length + ')</h3>' + P.wrong.map(function (c) {
+      return '<div class="wrongItem"><div>' + esc(c.q) + '</div><b>' + esc(c.ta ? c.ta.join(' · ') : (c.kind === 'mcq' ? c.opts[c.ok] : '')) + '</b>' +
+        (c.link ? ' <a href="#/f/' + c.link.split('/').map(encodeURIComponent).join('/') + '">fiche</a>' : '') + '</div>';
+    }).join('') + '</div>' : '';
+    $app.innerHTML = topbar(d.name, { back: '#/quiz/' + d.id }) + '<div class="wrap"><div class="panel score"><p style="font-family:var(--cond);font-weight:800;text-transform:uppercase;color:#4a5d78;margin:0">Note finale</p><b>' + P.ok + ' / ' + P.q.length + '</b><p style="font-size:26px;margin:4px 0 0;font-weight:700">' + pct + ' %</p><p style="font-size:20px;margin:2px 0 0">' + verdict + '</p>' +
+      (P.tN ? '<p style="font-size:16px;color:#4a5d78;margin:6px 0 0">Réponses écrites : ' + P.tOk + ' / ' + P.tN + ' justes</p>' : '') + '</div>' + wl +
       '<div style="display:flex;flex-direction:column;gap:10px">' + (P.wrong.length ? '<button class="btn ko" id="redo">Reprendre les ' + P.wrong.length + ' erreur(s)</button>' : '') +
       '<a class="btn" href="#/quiz/' + d.id + '">Nouvelle session</a><a class="btn alt" href="#/quiz">Tous les quiz</a></div></div>';
     var rb = document.getElementById('redo');
-    if (rb) rb.addEventListener('click', function () { PLAY = { deck: d, q: shuffle(P.wrong.slice()), i: 0, ok: 0, wrong: [], shown: false, picked: null }; play(); });
+    if (rb) rb.addEventListener('click', function () { PLAY = { deck: d, q: shuffle(P.wrong.slice()), i: 0, ok: 0, wrong: [], shown: false, picked: null, tN: 0, tOk: 0 }; play(); });
     return;
   }
   var c = P.q[P.i];
@@ -573,19 +627,44 @@ function play() {
         (P.step ? '<div class="ans">' + rows.slice(0, P.step).join('') + '</div>' : '') +
         '<div style="display:flex;gap:10px"><button class="btn alt" id="all">Tout afficher</button><button class="btn" id="step">Étape suivante (' + P.step + ' / ' + rows.length + ')</button></div>';
     }
-    if (!P.shown && c.kind !== 'mem') body += (c.qh ? '<textarea class="mine" id="mine" placeholder="Ton plan, en quelques mots (optionnel) — priorités, actions, qui tu appelles">' + esc(P.mine || '') + '</textarea>' : '') + '<button class="btn" id="show">Voir la réponse</button>';
+    var typed = c.ta && !c.qh && c.kind !== 'mem';
+    if (!P.shown && typed) {
+      body += '<div class="tans">' + c.ta.map(function (_, i) { return '<input class="tin" data-i="' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="' + (i === c.ta.length - 1 ? 'done' : 'next') + '" placeholder="' + (c.ta.length > 1 ? 'Réponse ' + (i + 1) : 'Ta réponse') + '">'; }).join('') + '</div>' +
+        '<div style="display:flex;gap:10px"><button class="btn alt" id="idk">Je ne sais pas</button><button class="btn" id="chk">Valider</button></div>';
+    } else if (P.shown && P.typed) {
+      body += '<div class="tres ' + (P.typed.ok ? 'good' : 'bad') + '"><b>' + (P.typed.ok ? 'Bonne réponse · +1' : (P.typed.skip ? 'Réponse' : 'Pas tout à fait')) + '</b>' +
+        c.ta.map(function (e, i) { return '<div>' + (P.typed.res[i] ? '✓ ' : '✗ ') + (P.typed.res[i] || P.typed.skip ? '' : '<s>' + esc(P.typed.vals[i] || '—') + '</s> → ') + '<b>' + esc(e) + '</b></div>'; }).join('') + '</div>' +
+        '<div class="ans">' + c.a + '</div>' + after +
+        '<div style="display:flex;gap:10px">' + (P.typed.ok ? '' : '<button class="btn alt" id="over">J’avais bon</button>') + '<button class="btn" id="tnx">Suivante</button></div>';
+    }
+    else if (!P.shown && c.kind !== 'mem') body += (c.qh ? '<textarea class="mine" id="mine" placeholder="Ton plan, en quelques mots (optionnel) — priorités, actions, qui tu appelles">' + esc(P.mine || '') + '</textarea>' : '') + '<button class="btn" id="show">Voir la réponse</button>';
     else if (P.shown)
       body += (P.mine ? '<div class="mineShown"><b>Ta réponse</b>' + esc(P.mine) + '</div>' : '') + '<div class="ans">' + c.a + '</div>' + after + '<div style="display:flex;gap:10px"><button class="btn ko" id="no">À revoir</button><button class="btn ok" id="yes">Je savais</button></div>';
   }
   $app.innerHTML = head + body + '</div></div>';
   var ansEl = document.querySelector('.ans'); if (ansEl && P.shown) linkify(ansEl, null);
   var mineEl = document.getElementById('mine'); if (mineEl) mineEl.addEventListener('input', function () { P.mine = mineEl.value; });
-  function nextQ(good) { if (good) P.ok++; else P.wrong.push(c); P.i++; P.shown = false; P.picked = null; P.step = 0; P.mine = ''; window.scrollTo(0, 0); play(); }
+  function nextQ(good) { if (good) P.ok++; else P.wrong.push(c); P.i++; P.shown = false; P.picked = null; P.step = 0; P.mine = ''; P.typed = null; window.scrollTo(0, 0); play(); }
+  function check(skip) {
+    var vals = Array.prototype.map.call(document.querySelectorAll('.tin'), function (x) { return x.value; });
+    var res = c.ta.map(function (e, i) { return !skip && tMatch(vals[i] || '', e); });
+    var ok = res.every(Boolean);
+    P.typed = { vals: vals, res: res, ok: ok, skip: !!skip }; P.shown = true; P.tN++; if (ok) P.tOk++;
+    grade(c, ok); play();
+  }
+  var tins = document.querySelectorAll('.tin');
+  Array.prototype.forEach.call(tins, function (inp, i) {
+    inp.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; e.preventDefault(); if (i < tins.length - 1) tins[i + 1].focus(); else check(false); });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (b) {
     b.addEventListener('click', function () { if (P.picked !== null) return; P.picked = +b.getAttribute('data-i'); grade(c, P.picked === c.ok); play(); });
   });
   var x;
   if ((x = document.getElementById('nx'))) x.addEventListener('click', function () { var good = P.picked === c.ok; if (good) P.ok++; else P.wrong.push(c); P.i++; P.picked = null; window.scrollTo(0, 0); play(); });
+  if ((x = document.getElementById('chk'))) x.addEventListener('click', function () { check(false); });
+  if ((x = document.getElementById('idk'))) x.addEventListener('click', function () { check(true); });
+  if ((x = document.getElementById('tnx'))) x.addEventListener('click', function () { nextQ(P.typed.ok); });
+  if ((x = document.getElementById('over'))) x.addEventListener('click', function () { grade(c, true); P.tOk++; nextQ(true); });
   if ((x = document.getElementById('show'))) x.addEventListener('click', function () { P.shown = true; play(); });
   if ((x = document.getElementById('step'))) x.addEventListener('click', function () { P.step = (P.step || 0) + 1; play(); });
   if ((x = document.getElementById('all'))) x.addEventListener('click', function () { P.shown = true; P.step = 0; play(); });
