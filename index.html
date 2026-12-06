@@ -118,6 +118,13 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 2px; 
 .lb .x { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; z-index: 101; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #ffffff; color: #0b2a55; font-size: 24px; font-weight: 800; }
 .lb .h { position: fixed; top: calc(18px + env(safe-area-inset-top)); left: 14px; color: #cfe0f5; font: 600 15px/1.2 var(--cond, sans-serif); }
 #cards figure img { cursor: zoom-in; }
+.bmimgs { display: flex; flex-direction: column; gap: 14px; }
+.bmf { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.bmf img { display: block; width: 100%; height: auto; border-radius: 8px; background: #dfe6ef; border: 2px solid #1f3352; }
+.bmf figcaption { font-size: 18px; line-height: 1.3; color: var(--ink); }
+.scope { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 2px 0; }
+.scope a { padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); font-size: 16px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.scope a.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 @keyframes slL { from { transform: translateX(28%); opacity: .2; } to { transform: none; opacity: 1; } }
 @keyframes slR { from { transform: translateX(-28%); opacity: .2; } to { transform: none; opacity: 1; } }
 @keyframes bump { 0%, 100% { transform: none; } 30% { transform: translateX(-10px); } 60% { transform: translateX(8px); } }
@@ -182,7 +189,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'a8fd0a8834';
+var ITER = 310000, VERSION = 'c94857ae3e';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -211,7 +218,7 @@ var ICON = {
 /* ---------- crypto ---------- */
 function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
 function unb64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
-var BLOB = null;
+var BLOB = null, KEY = null, BMP = null;
 function loadBlob() {
   if (BLOB) return Promise.resolve(BLOB);
   return fetch('data.enc').then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }).then(function (ab) { BLOB = new Uint8Array(ab); return BLOB; });
@@ -233,7 +240,7 @@ function start() {
     var saved = LS.get('key', null);
     if (!saved) return login(blob);
     return crypto.subtle.importKey('raw', unb64(saved), { name: 'AES-GCM' }, false, ['decrypt'])
-      .then(function (k) { return decrypt(k, blob); }).then(ready).catch(function () { LS.set('key', null); login(blob); });
+      .then(function (k) { KEY = k; return decrypt(k, blob); }).then(ready).catch(function () { LS.set('key', null); login(blob); });
   }).catch(function () {
     $app.innerHTML = '<div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Impossible de charger les données. Ouvre l’app une première fois avec du réseau.</p></div>';
   });
@@ -248,7 +255,7 @@ function login(blob) {
     var pw = document.getElementById('pw').value, err = document.getElementById('err');
     err.textContent = 'Déchiffrement…';
     var key;
-    deriveKey(pw, blob.slice(4, 20)).then(function (k) { key = k; return decrypt(k, blob); }).then(function (d) {
+    deriveKey(pw, blob.slice(4, 20)).then(function (k) { key = k; KEY = k; return decrypt(k, blob); }).then(function (d) {
       if (document.getElementById('rem').checked) crypto.subtle.exportKey('raw', key).then(function (raw) { LS.set('key', b64(raw)); });
       ready(d);
     }).catch(function () { err.textContent = 'Mot de passe incorrect.'; });
@@ -299,7 +306,7 @@ function renderRoute() {
   if (!h[0]) return home();
   if (h[0] === 'c') return coll(h[1]);
   if (h[0] === 'f') return fiche(decodeURIComponent(h[1]), h[2]);
-  if (h[0] === 'search') return search();
+  if (h[0] === 'search') return search(h[1]);
   if (h[0] === 'fav') return favs();
   if (h[0] === 'quiz') return h[1] ? deck(h[1]) : quizHome();
   if (h[0] === 'play') return play();
@@ -343,8 +350,19 @@ function bindTrk(code) {
   var t = document.getElementById('mynote'), tm = null;
   t.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { trkSet(code, { n: t.value }); document.getElementById('mymeta').textContent = 'Enregistré · ' + trkGet(code).d; }, 400); });
 }
+function loadBM() {
+  if (!BMP) BMP = fetch('bm.enc').then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); })
+    .then(function (ab) { return decrypt(KEY, new Uint8Array(ab)); }).catch(function (e) { BMP = null; throw e; });
+  return BMP;
+}
 function hydrate(root) {
   if (!root) return;
+  var bms = root.querySelectorAll('img[data-bm]');
+  if (bms.length && KEY) loadBM().then(function (m) {
+    Array.prototype.forEach.call(bms, function (im) { var v = m[im.getAttribute('data-bm')]; if (v) im.src = 'data:image/webp;base64,' + v; });
+  }).catch(function () {
+    Array.prototype.forEach.call(bms, function (im) { var f = im.closest('figure'); if (f && !f.querySelector('.bmerr')) f.insertAdjacentHTML('beforeend', '<span class="bmerr" style="color:#b45309;font-size:15px">Image non chargée : ouvre l’app une fois avec du réseau.</span>'); });
+  });
   Array.prototype.forEach.call(root.querySelectorAll('.trk'), function (el) {
     var items = (el.getAttribute('data-items') || '').split(';').filter(Boolean).map(function (x) { var k = x.indexOf('|'); return [x.slice(0, k), x.slice(k + 1)]; });
     var n4 = 0, sum = 0;
@@ -400,7 +418,8 @@ function home() {
 function coll(cid) {
   var c = D.colls.filter(function (x) { return x.id === cid; })[0];
   if (!c) return home();
-  $app.innerHTML = topbar(c.name, { back: '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' + c.sections.map(function (s) {
+  $app.innerHTML = topbar(c.name, { back: '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' +
+    (cid === 'prep' ? '<a class="search" href="#/search/sim" style="margin-bottom:14px">' + ICON.search + '<input readonly placeholder="Rechercher dans SIM PREP"></a>' : '') + c.sections.map(function (s) {
     return '<div class="sec"><header style="background:' + s.color + '"><b>' + esc(s.name) + '</b><span>' + esc(s.sub) + '</span></header><div class="list">' + s.codes.map(ficheRow).join('') + '</div></div>';
   }).join('') + '</div>';
 }
@@ -415,14 +434,14 @@ function fiche(code, sid) {
   var i = FICHE_ORDER.indexOf(code), prev = FICHE_ORDER[i - 1], next = FICHE_ORDER[i + 1];
   var nav = '<div class="nav2">' + (prev ? '<a class="btn alt" href="#/f/' + encodeURIComponent(prev) + '">◀ ' + esc(prev) + '</a>' : '') +
     (next ? '<a class="btn alt" href="#/f/' + encodeURIComponent(next) + '">' + esc(next) + ' ▶</a>' : '') + '</div>';
-  var hasQ = D.decks.some(function (d) { return d.bysec && d.cards.some(function (c) { return c.sec === code; }); });
+  var qd = D.decks.filter(function (d) { return d.bysec && d.cards.some(function (c) { return c.sec === code; }); })[0], hasQ = !!qd;
   $app.innerHTML = topbar(f.title, { back: '#/c/' + f.coll, code: code.replace('A321-', '').replace('CMD-', ''),
       right: '<button class="ib" id="favb" aria-label="Favori">' + (on ? ICON.starOn : ICON.star) + '</button>' }) +
     '<div style="background:' + s.color + ';color:#fff;padding:6px 14px;font-family:var(--cond);font-weight:800;font-size:18px;letter-spacing:.05em;text-transform:uppercase">' + esc(s.name) + '</div>' +
     '<nav class="chips" id="chips">' + f.toc.map(function (t) { return '<button class="chip" data-s="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</nav>' +
     '<div class="wrap"><div class="cardsW" id="cw"><div class="cards" id="cards">' + f.html + '</div></div>' +
     (f.refs.length ? '<div class="refs"><b>Références :</b> ' + f.refs.map(esc).join(' · ') + '</div>' : '') +
-    (hasQ ? '<div class="nav2"><a class="btn" style="background:#b91c1c" href="#/quiz/' + ('f' + f.coll) + '?f=' + encodeURIComponent(code) + '">Réviser cette fiche</a></div>' : '') + myTrk(code) + nav + '</div>';
+    (hasQ ? '<div class="nav2"><a class="btn" style="background:#b91c1c" href="#/quiz/' + qd.id + '?f=' + encodeURIComponent(code) + '">Réviser cette fiche</a></div>' : '') + myTrk(code) + nav + '</div>';
   document.getElementById('favb').addEventListener('click', function () {
     var fv = LS.get('fav', []), k = fv.indexOf(code);
     if (k >= 0) fv.splice(k, 1); else fv.push(code);
@@ -482,7 +501,7 @@ function fit() {
   var off = (tp ? tp.offsetHeight : 0) + (ch ? ch.offsetHeight : 0) + 8;
   Array.prototype.forEach.call(c.querySelectorAll('.card'), function (el) { el.style.scrollMarginTop = (off / z) + 'px'; });
 }
-var XRE = /\b(?:CC-[A-Z]\d|CC-00|CMD-\d{2}[A-C]?|MX-\d{2}[A-D]?|ET-\d{2}|SP-\d{2}|LP-\d{2}|A321-[A-Z0-9]+(?:-[A-Z0-9]+)?)\b/g;
+var XRE = /\b(?:BM-\d{2}|CC-[A-Z]\d|CC-00|CMD-\d{2}[A-C]?|MX-\d{2}[A-D]?|ET-\d{2}|SP-\d{2}|LP-\d{2}|A321-[A-Z0-9]+(?:-[A-Z0-9]+)?)\b/g;
 function linkify(root, self) {
   if (!root) return;
   var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
@@ -502,19 +521,26 @@ function linkify(root, self) {
     t.parentNode.replaceChild(frag, t);
   });
 }
-var SQ = '';
-function search() {
-  $app.innerHTML = topbar('Recherche', { back: '#/', home: false }) + '<div class="wrap"><div class="search">' + ICON.search +
-    '<input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Mot, valeur, sigle…" value="' + esc(SQ) + '"></div><div id="sr" style="margin-top:12px"></div></div>';
+var SQ = '', SCOPE = '';
+var SCOPES = { sim: { label: 'SIM PREP', back: '#/c/prep', ex: '« RAT », « TLIM », « BRACE », « 17,5 », « TESTRA »', test: function (code) { var f = D.fiches[code]; return !!f && f.coll === 'prep' && /^(sim|bm)/.test(f.sec); } } };
+function search(scope) {
+  SCOPE = SCOPES[scope] ? scope : '';
+  var sc = SCOPES[SCOPE];
+  $app.innerHTML = topbar(sc ? 'Recherche · ' + sc.label : 'Recherche', { back: sc ? sc.back : '#/', home: false }) + '<div class="wrap"><div class="search">' + ICON.search +
+    '<input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="' + (sc ? 'Chercher dans ' + sc.label + '…' : 'Mot, valeur, sigle…') + '" value="' + esc(SQ) + '"></div>' +
+    '<div class="scope"><a href="#/search"' + (sc ? '' : ' class="on"') + '>Toutes les fiches</a>' + Object.keys(SCOPES).map(function (k) { return '<a href="#/search/' + k + '"' + (SCOPE === k ? ' class="on"' : '') + '>' + esc(SCOPES[k].label) + '</a>'; }).join('') + '</div>' +
+    '<div id="sr" style="margin-top:12px"></div></div>';
   var inp = document.getElementById('sq');
   inp.addEventListener('input', function () { SQ = inp.value; runSearch(); });
   inp.focus(); runSearch();
 }
 function runSearch() {
   var out = document.getElementById('sr'), q = norm(SQ).trim();
-  if (q.length < 2) { out.innerHTML = '<div class="empty">Tape au moins 2 caractères.<br>Exemples : « VLE », « medlink », « ACK RLS », « 1,25 », « TESTRA ».</div>'; return; }
+  var sc = SCOPES[SCOPE];
+  if (q.length < 2) { out.innerHTML = '<div class="empty">Tape au moins 2 caractères.<br>Exemples : ' + (sc ? sc.ex : '« VLE », « medlink », « ACK RLS », « 1,25 », « TESTRA »') + '.</div>'; return; }
   var terms = q.split(/\s+/).filter(Boolean), hits = [];
   IDX.forEach(function (e) {
+    if (sc && !sc.test(e.code)) return;
     for (var i = 0; i < terms.length; i++) if (e.n.indexOf(terms[i]) < 0) return;
     var sc = 0; terms.forEach(function (t) { if (e.nt.indexOf(t) >= 0) sc += 3; }); hits.push([sc, e]);
   });
@@ -598,9 +624,9 @@ function deck(id) {
   var s = deckStats(d, pool);
   var pick = '';
   if (d.bysec) {
-    var cid = did.slice(1), c = D.colls.filter(function (x) { return x.id === cid; })[0];
+    var cid = d.coll || did.slice(1), c = D.colls.filter(function (x) { return x.id === cid; })[0], has = {}; d.cards.forEach(function (x) { has[x.sec] = 1; });
     pick = '<div class="panel"><h3>Fiches à réviser</h3><div class="pick" id="pick"><button class="chip' + (sel.length ? '' : ' on') + '" data-c="">Toutes</button>' +
-      c.sections.map(function (sc) { return sc.codes.map(function (code) { return '<button class="chip' + (sel.indexOf(code) >= 0 ? ' on' : '') + '" data-c="' + code + '" style="' + (sel.indexOf(code) >= 0 ? '' : 'border-color:' + sc.color + ';color:' + sc.color) + '">' + esc(code.replace('A321-', '').replace('CMD-', '')) + '</button>'; }).join(''); }).join('') + '</div></div>';
+      c.sections.map(function (sc) { return sc.codes.filter(function (code) { return has[code]; }).map(function (code) { return '<button class="chip' + (sel.indexOf(code) >= 0 ? ' on' : '') + '" data-c="' + code + '" style="' + (sel.indexOf(code) >= 0 ? '' : 'border-color:' + sc.color + ';color:' + sc.color) + '">' + esc(code.replace('A321-', '').replace('CMD-', '')) + '</button>'; }).join(''); }).join('') + '</div></div>';
   }
   $app.innerHTML = topbar(d.name, { back: '#/quiz' }) + '<div class="wrap">' + (d.note ? '<div class="note">' + esc(d.note) + '</div>' : '') + pick +
     '<div class="panel"><h3>' + s.n + ' questions</h3><div class="stats" style="margin:0 0 14px"><i style="background:#e4eef9">' + s.nw + ' nouvelles</i><i style="background:#e4eef9">' + s.due + ' à revoir</i><i style="background:#e4eef9">' + s.ok + ' acquises</i><i style="background:#fdecec">' + s.bad + ' erreurs</i></div>' +
