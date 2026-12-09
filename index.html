@@ -48,6 +48,32 @@ h2.lab { font-family: var(--cond); font-size: 20px; letter-spacing: 0.06em; text
 .sec > header span { font-size: 17px; opacity: 0.92; }
 .sec .list { padding: 10px; }
 .sec .list .row { margin-bottom: 8px; }
+.sec > header { cursor: pointer; display: flex; align-items: center; gap: 12px; }
+.sec > header .hx { flex: 1; min-width: 0; }
+.sec > header .cnt { flex: none; min-width: 34px; height: 34px; border-radius: 17px; background: rgba(255,255,255,.22); font: 800 18px/34px var(--cond); text-align: center; }
+.sec > header .chev { flex: none; font-size: 22px; transition: transform .2s; }
+.sec.open > header .chev { transform: rotate(90deg); }
+.sec:not(.open) > .list { display: none; }
+.qact { position: sticky; bottom: calc(var(--sb) + 8px); z-index: 6; display: flex; gap: 10px; padding: 10px 0 2px; background: linear-gradient(rgba(255,255,255,0), #fff 35%); }
+.qact .btn { flex: 1; }
+.mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.mbtn { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #fff; border: 2px solid #f1c4c4; box-shadow: 0 1px 4px rgba(10,35,70,.12); }
+.mbtn a { display: block; padding: 10px 12px; }
+.mbtn .l { flex: 1; background: #b91c1c; color: #fff; font: 800 21px/1.05 var(--cond); text-transform: uppercase; min-height: 66px; }
+.mbtn .l small { display: block; font: 600 14px/1.2 var(--semi); text-transform: none; opacity: .9; margin-top: 4px; }
+.mbtn.co { border-color: #c7d7ee; } .mbtn.co .l { background: #1d5fa8; }
+.mbtn .r { font: 800 17px/1 var(--cond); text-transform: uppercase; color: #b91c1c; text-align: center; padding: 11px; }
+.mbtn.co .r { color: #1d5fa8; }
+.rf label { display: block; font: 700 16px/1.2 var(--cond); text-transform: uppercase; color: var(--muted); margin: 12px 0 4px; }
+.rf input, .rf select, .rf textarea { width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font: 500 18px/1.35 var(--semi); background: #fff; color: var(--ink); box-sizing: border-box; }
+.rf textarea { min-height: 110px; resize: vertical; }
+.rf .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chk { display: flex; gap: 10px; align-items: flex-start; padding: 7px 2px; font-size: 16px; line-height: 1.3; border-bottom: 1px solid #e6eef8; }
+.chk input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+.rout { white-space: pre-wrap; font: 500 16px/1.4 ui-monospace, Menlo, monospace; background: #f6f9fd; border: 1.5px solid #cddcee; border-radius: 12px; padding: 12px; }
+.verdict { border-radius: 12px; padding: 12px 14px; font-size: 18px; line-height: 1.35; margin: 10px 0; }
+mark.hit { background: #fde047; color: inherit; border-radius: 3px; padding: 0 2px; box-shadow: 0 0 0 2px #fde047; transition: background 1.2s, box-shadow 1.2s; }
+mark.hit.fade { background: transparent; box-shadow: none; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; background: #c9ddf3; border-bottom: 1.5px solid #a9c5e6; scrollbar-width: none; position: sticky; z-index: 15; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; padding: 8px 12px; border-radius: 20px; background: #fff; color: var(--navy); font-family: var(--cond); font-weight: 700; font-size: 18px; text-transform: uppercase; border: 1.5px solid #a9c5e6; white-space: nowrap; }
@@ -189,7 +215,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '8ec6930e11';
+var ITER = 310000, VERSION = 'abf935895d';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -269,7 +295,7 @@ function ready(d) {
   d.colls.forEach(function (c) { c.sections.forEach(function (s) { SEC[c.id + '/' + s.id] = s; s.codes.forEach(function (code) { FICHE_ORDER.push(code); }); }); });
   Object.keys(d.fiches).forEach(function (code) {
     var f = d.fiches[code];
-    f.idx.forEach(function (e) { IDX.push({ code: code, sid: e[0], st: e[1], text: e[2], n: norm(f.code + ' ' + f.title + ' ' + e[1] + ' ' + e[2]), nt: norm(f.title + ' ' + e[1]) }); });
+    f.idx.forEach(function (e) { IDX.push({ code: code, sid: e[0], st: e[1], text: e[2], n: norm(f.code + ' ' + f.title + ' ' + e[1] + ' ' + e[2]).replace(/\s+/g, ' '), nt: norm(f.title + ' ' + e[1]) }); });
   });
   window.addEventListener('hashchange', route);
   window.addEventListener('resize', fit);
@@ -305,11 +331,13 @@ function renderRoute() {
   var h = location.hash.replace(/^#\/?/, '').split('/');
   if (!h[0]) return home();
   if (h[0] === 'c') return coll(h[1]);
-  if (h[0] === 'f') return fiche(decodeURIComponent(h[1]), h[2]);
+  if (h[0] === 'f') { var sq = (h[2] || '').split('?q='); return fiche(decodeURIComponent(h[1]), sq[0], sq[1] ? decodeURIComponent(sq[1]) : ''); }
   if (h[0] === 'search') return search(h[1]);
   if (h[0] === 'fav') return favs();
   if (h[0] === 'quiz') return h[1] ? deck(h[1]) : quizHome();
   if (h[0] === 'play') return play();
+  if (h[0] === 'mem') return memHub();
+  if (h[0] === 'rapport') return rapport();
   home();
 }
 function ficheRow(code) {
@@ -403,6 +431,8 @@ function home() {
     var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)', etlb: 'linear-gradient(135deg,#0369a1,#0b2a55)', prep: 'linear-gradient(135deg,#991b1b,#0f766e)', cc: 'linear-gradient(135deg,#0b2a55,#b91c1c)', nat: 'linear-gradient(135deg,#0c4a6e,#0e7490)', rev: 'linear-gradient(135deg,#334155,#b45309)' }[c.id] || 'linear-gradient(135deg,#475569,#1d5fa8)';
     return '<a class="tile" style="background:' + bg + '" href="#/c/' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.sub) + ' · ' + n + ' fiches</span></a>';
   }).join('');
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)" href="#/mem"><b>Memory Items</b><span>Apprendre chaque [MEM] et les actions du commandant, puis réciter</span></a>';
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#065f46,#0b2a55)" href="#/rapport"><b>Rapport express</b><span>Dicter un Pilot Report ou un Safety Report · copier dans Icarus · aviser l’ALPA</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · examens · rappel des fiches</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/fav"><b>Favoris</b><span>' + LS.get('fav', []).length + ' fiche(s) marquée(s) ★</span></a>';
   var rec = LS.get('recent', []).filter(function (c) { return D.fiches[c]; });
@@ -416,15 +446,24 @@ function home() {
   });
 }
 function coll(cid) {
+  OPENS = LS.get('open', {});
   var c = D.colls.filter(function (x) { return x.id === cid; })[0];
   if (!c) return home();
   $app.innerHTML = topbar(c.name, { back: '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' +
     (SCOPES[cid === 'prep' ? 'sim' : cid] ? '<a class="search" href="#/search/' + (cid === 'prep' ? 'sim' : cid) + '" style="margin-bottom:14px">' + ICON.search + '<input readonly placeholder="Rechercher dans ' + SCOPES[cid === 'prep' ? 'sim' : cid].label + '"></a>' : '') + c.sections.map(function (s) {
-    return '<div class="sec"><header style="background:' + s.color + '"><b>' + esc(s.name) + '</b><span>' + esc(s.sub) + '</span></header><div class="list">' + s.codes.map(ficheRow).join('') + '</div></div>';
+    var op = OPENS[cid + '/' + s.id] ? ' open' : '';
+    return '<div class="sec' + op + '" data-k="' + esc(cid + '/' + s.id) + '"><header style="background:' + s.color + '"><div class="hx"><b>' + esc(s.name) + '</b><span>' + esc(s.sub) + '</span></div><span class="cnt">' + s.codes.length + '</span><span class="chev">▶</span></header><div class="list">' + s.codes.map(ficheRow).join('') + '</div></div>';
   }).join('') + '</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('.sec > header'), function (h) {
+    h.addEventListener('click', function () {
+      var sec = h.parentNode, k = sec.getAttribute('data-k'), on = !sec.classList.contains('open');
+      sec.classList.toggle('open', on); var o = LS.get('open', {}); if (on) o[k] = 1; else delete o[k]; LS.set('open', o); OPENS = o;
+    });
+  });
 }
+var OPENS = {};
 var CUR = null;
-function fiche(code, sid) {
+function fiche(code, sid, hq) {
   var f = D.fiches[code];
   if (!f) return home();
   CUR = code;
@@ -458,7 +497,28 @@ function fiche(code, sid) {
   hydrate(document.getElementById('cards'));
   bindTrk(code);
   fit();
-  if (sid) { var el = document.getElementById(code + '-' + sid); if (el) setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 60); }
+  if (hq) { setTimeout(function () { hitMark(document.getElementById(code + '-' + sid) || document.getElementById('cards'), hq) || (sid && jump(code, sid)); }, 60); }
+  else if (sid) jump(code, sid);
+}
+function jump(code, sid) { var el = document.getElementById(code + '-' + sid); if (el) setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 60); }
+/* Highlight the searched words in the fiche, scroll to them, then fade the highlight. */
+function hitMark(root, q) {
+  if (!root || !q) return false;
+  var term = norm(q).trim(); if (!term) return false;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+  while ((n = w.nextNode())) {
+    var t = n.nodeValue, map = [], ns = '';
+    for (var i = 0; i < t.length; i++) { var c = norm(t[i]); for (var j = 0; j < c.length; j++) { map.push(i); } ns += c; }
+    var k = ns.indexOf(term); if (k < 0) continue;
+    var a = map[k], b = map[k + term.length - 1] + 1;
+    var r = document.createRange(); r.setStart(n, a); r.setEnd(n, b);
+    var m = document.createElement('mark'); m.className = 'hit'; r.surroundContents(m);
+    m.scrollIntoView({ block: 'center' });
+    var off = function () { m.classList.add('fade'); setTimeout(function () { if (m.parentNode) { m.replaceWith(document.createTextNode(m.textContent)); } }, 1300); };
+    setTimeout(off, 4500);
+    return true;
+  }
+  return false;
 }
 /* Swipe left / right on a fiche = next / previous fiche (the buttons stay). */
 (function () {
@@ -501,7 +561,7 @@ function fit() {
   var off = (tp ? tp.offsetHeight : 0) + (ch ? ch.offsetHeight : 0) + 8;
   Array.prototype.forEach.call(c.querySelectorAll('.card'), function (el) { el.style.scrollMarginTop = (off / z) + 'px'; });
 }
-var XRE = /\b(?:BM-\d{2}|NAT-\d{2}|UP-\d{2}|CC-[A-Z]\d|CC-00|CMD-\d{2}[A-C]?|MX-\d{2}[A-D]?|ET-\d{2}|SP-\d{2}|LP-\d{2}|A321-[A-Z0-9]+(?:-[A-Z0-9]+)?)\b/g;
+var XRE = /\b(?:MI-\d{2}|CCQ-\d{1,2}|BM-\d{2}|NAT-\d{2}|UP-\d{2}|CC-[A-Z]\d|CC-00|CMD-\d{2}[A-C]?|MX-\d{2}[A-D]?|ET-\d{2}|SP-\d{2}|LP-\d{2}|A321-[A-Z0-9]+(?:-[A-Z0-9]+)?)\b/g;
 function linkify(root, self) {
   if (!root) return;
   var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
@@ -522,7 +582,7 @@ function linkify(root, self) {
   });
 }
 var SQ = '', SCOPE = '';
-var SCOPES = { nat: { label: 'NAT', back: '#/c/nat', ex: '« RCL », « SLOP », « 7600 », « H5420 », « TMI »', test: function (code) { var f = D.fiches[code]; return !!f && f.coll === 'nat'; } }, sim: { label: 'SIM PREP', back: '#/c/prep', ex: '« RAT », « TLIM », « BRACE », « 17,5 », « TESTRA »', test: function (code) { var f = D.fiches[code]; return !!f && f.coll === 'prep' && /^(sim|bm)/.test(f.sec); } } };
+var SCOPES = { nat: { label: 'NAT', back: '#/c/nat', ex: '« RCL », « SLOP », « 7600 », « H5420 », « TMI »', test: function (code) { var f = D.fiches[code]; return !!f && f.coll === 'nat'; } }, sim: { label: 'SIMULATEUR', back: '#/c/prep', ex: '« RAT », « TLIM », « BRACE », « 17,5 », « TESTRA »', test: function (code) { var f = D.fiches[code]; return !!f && f.coll === 'prep' && /^(sim|bm|ccq)/.test(f.sec); } } };
 function search(scope) {
   SCOPE = SCOPES[scope] ? scope : '';
   var sc = SCOPES[SCOPE];
@@ -538,10 +598,11 @@ function runSearch() {
   var out = document.getElementById('sr'), q = norm(SQ).trim();
   var sc = SCOPES[SCOPE];
   if (q.length < 2) { out.innerHTML = '<div class="empty">Tape au moins 2 caractères.<br>Exemples : ' + (sc ? sc.ex : '« VLE », « medlink », « ACK RLS », « 1,25 », « TESTRA »') + '.</div>'; return; }
-  var terms = q.split(/\s+/).filter(Boolean), hits = [];
+  q = q.replace(/\s+/g, ' ');
+  var terms = q.indexOf(' ') > 0 ? [q] : [q], hits = [];
   IDX.forEach(function (e) {
     if (sc && !sc.test(e.code)) return;
-    for (var i = 0; i < terms.length; i++) if (e.n.indexOf(terms[i]) < 0) return;
+    if (e.n.indexOf(q) < 0) return;
     var sc = 0; terms.forEach(function (t) { if (e.nt.indexOf(t) >= 0) sc += 3; }); hits.push([sc, e]);
   });
   hits.sort(function (a, b) { return b[0] - a[0]; });
@@ -554,7 +615,7 @@ function runSearch() {
       var ns = norm(hs), k = ns.indexOf(term);
       if (k >= 0 && term.length > 1) hs = hs.slice(0, k) + '<mark>' + hs.slice(k, k + term.length) + '</mark>' + hs.slice(k + term.length);
     });
-    return '<a class="res" href="#/f/' + encodeURIComponent(e.code) + '/' + e.sid + '"><div class="h"><b>' + esc(e.code) + '</b><span>' + esc(f.title) + '</span></div>' +
+    return '<a class="res" href="#/f/' + encodeURIComponent(e.code) + '/' + e.sid + '?q=' + encodeURIComponent(SQ.trim()) + '"><div class="h"><b>' + esc(e.code) + '</b><span>' + esc(f.title) + '</span></div>' +
       '<div class="st">' + esc(e.st) + '</div>' + (p >= 0 ? '<p>' + hs + '</p>' : '') + '</a>';
   }).join('');
 }
@@ -574,7 +635,7 @@ function deckStats(d, cards) {
 function quizHome() {
   $app.innerHTML = topbar('Quiz & révision', { back: '#/' }) + '<div class="wrap">' + D.decks.map(function (d) {
     var s = deckStats(d, d.cards);
-    return '<a class="deck" style="background:' + d.color + '" href="#/quiz/' + d.id + '"><b>' + esc(d.name) + '</b><span>' + esc(d.sub) + '</span>' +
+    return '<a class="deck" style="background:' + d.color + '" href="' + (d.id === 'mem' ? '#/mem' : '#/quiz/' + d.id) + '"><b>' + esc(d.name) + '</b><span>' + esc(d.sub) + '</span>' +
       '<div class="stats"><i>' + s.n + ' questions</i><i>' + s.nw + ' nouvelles</i><i>' + s.due + ' à revoir</i><i>' + s.ok + ' acquises</i>' + (s.bad ? '<i>' + s.bad + ' erreurs</i>' : '') + '</div></a>';
   }).join('') + '<p style="color:#4a5d78;font-size:15px;line-height:1.4">Répétition espacée : une question réussie revient dans 1, 3, 7, 14 puis 30 jours ; une erreur revient tout de suite. La progression reste sur cet appareil.</p>' +
     '<div class="panel"><h3>Sauvegarder ma progression</h3><p style="margin:0 0 12px;color:#4a5d78;font-size:16px;line-height:1.35">Pour passer de l’iPhone à l’iPad, ou garder une copie : exporte un fichier, puis importe-le sur l’autre appareil. Les deux progressions sont fusionnées.</p>' +
@@ -628,7 +689,7 @@ function deck(id) {
     pick = '<div class="panel"><h3>Fiches à réviser</h3><div class="pick" id="pick"><button class="chip' + (sel.length ? '' : ' on') + '" data-c="">Toutes</button>' +
       c.sections.map(function (sc) { return sc.codes.filter(function (code) { return has[code]; }).map(function (code) { return '<button class="chip' + (sel.indexOf(code) >= 0 ? ' on' : '') + '" data-c="' + code + '" style="' + (sel.indexOf(code) >= 0 ? '' : 'border-color:' + sc.color + ';color:' + sc.color) + '">' + esc(code.replace('A321-', '').replace('CMD-', '')) + '</button>'; }).join(''); }).join('') + '</div></div>';
   }
-  $app.innerHTML = topbar(d.name, { back: '#/quiz' }) + '<div class="wrap">' + (d.note ? '<div class="note">' + esc(d.note) + '</div>' : '') + pick +
+  $app.innerHTML = topbar(d.name, { back: did === 'mem' ? '#/mem' : '#/quiz' }) + '<div class="wrap">' + (did === 'mem' ? '<a class="btn alt" href="#/mem" style="margin-bottom:12px">◀ Apprendre d’abord (fiches MI)</a>' : '') + (d.note ? '<div class="note">' + esc(d.note) + '</div>' : '') + pick +
     '<div class="panel"><h3>' + s.n + ' questions</h3><div class="stats" style="margin:0 0 14px"><i style="background:#e4eef9">' + s.nw + ' nouvelles</i><i style="background:#e4eef9">' + s.due + ' à revoir</i><i style="background:#e4eef9">' + s.ok + ' acquises</i><i style="background:#fdecec">' + s.bad + ' erreurs</i></div>' +
     (d.ordered ? '' : '<div class="qn"><span>Combien de questions ?</span><div id="qn">' + [10, 25, 50, 0].map(function (n) { return '<button class="chip' + (qn() === n ? ' on' : '') + '" data-n="' + n + '">' + (n || 'Toutes') + '</button>'; }).join('') + '</div></div>') +
     '<div style="display:flex;flex-direction:column;gap:10px"><button class="btn" data-m="smart">' + (d.ordered ? 'Session — à faire / à revoir' : 'Session — priorité à ce qui est à revoir') + '</button>' +
@@ -737,7 +798,7 @@ function play() {
       if (P.picked !== null) { if (i === c.ok) cls = ' right'; else if (i === P.picked) cls = ' wrong'; }
       return '<button class="opt' + cls + '" data-i="' + i + '"' + (P.picked !== null ? ' disabled' : '') + '>' + esc(c.opts[i]) + '</button>';
     }).join('');
-    if (P.picked !== null) body += (P.picked === c.ok ? '<p style="color:#15803d;font-weight:700;font-size:20px;margin:4px 0 10px">Bonne réponse.</p>' : '<p style="color:#b91c1c;font-weight:700;font-size:20px;margin:4px 0 10px">Pas tout à fait.</p>') + after + '<button class="btn" id="nx">Suivant</button>';
+    if (P.picked !== null) body += (P.picked === c.ok ? '<p style="color:#15803d;font-weight:700;font-size:20px;margin:4px 0 10px">Bonne réponse.</p>' : '<p style="color:#b91c1c;font-weight:700;font-size:20px;margin:4px 0 10px">Pas tout à fait.</p>') + after + '<div class="qact"><button class="btn" id="nx">Suivant</button></div>';
   } else {
     if (!P.shown && c.kind === 'mem') {
       var tmp = document.createElement('div'); tmp.innerHTML = c.a;
@@ -746,21 +807,21 @@ function play() {
       if (P.step >= rows.length) { P.shown = true; }
       else body += '<p style="color:#4a5d78;font-size:17px;margin:0 0 10px">Récite l’étape suivante à voix haute, puis touche « Étape suivante ».</p>' +
         (P.step ? '<div class="ans">' + rows.slice(0, P.step).join('') + '</div>' : '') +
-        '<div style="display:flex;gap:10px"><button class="btn alt" id="all">Tout afficher</button><button class="btn" id="step">Étape suivante (' + P.step + ' / ' + rows.length + ')</button></div>';
+        '<div class="qact"><button class="btn alt" id="all">Tout afficher</button><button class="btn" id="step">Étape suivante (' + P.step + ' / ' + rows.length + ')</button></div>';
     }
     var typed = c.ta && !c.qh && c.kind !== 'mem';
     if (!P.shown && typed) {
       body += '<div class="tans">' + c.ta.map(function (_, i) { return '<input class="tin" data-i="' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="' + (i === c.ta.length - 1 ? 'done' : 'next') + '" placeholder="' + (c.ta.length > 1 ? 'Réponse ' + (i + 1) : 'Ta réponse') + '">'; }).join('') + '</div>' +
-        '<div style="display:flex;gap:10px"><button class="btn alt" id="idk">Je ne sais pas</button><button class="btn" id="chk">Valider</button></div>';
+        '<div class="qact"><button class="btn alt" id="idk">Je ne sais pas</button><button class="btn" id="chk">Valider</button></div>';
     } else if (P.shown && P.typed) {
       body += '<div class="tres ' + (P.typed.ok ? 'good' : 'bad') + '"><b>' + (P.typed.ok ? 'Bonne réponse · +1' : (P.typed.skip ? 'Réponse' : 'Pas tout à fait')) + '</b>' +
         c.ta.map(function (e, i) { return '<div>' + (P.typed.res[i] ? '✓ ' : '✗ ') + (P.typed.res[i] || P.typed.skip ? '' : '<s>' + esc(P.typed.vals[i] || '—') + '</s> → ') + '<b>' + esc(e) + '</b></div>'; }).join('') + '</div>' +
         '<div class="ans">' + c.a + '</div>' + after +
-        '<div style="display:flex;gap:10px">' + (P.typed.ok ? '' : '<button class="btn alt" id="over">J’avais bon</button>') + '<button class="btn" id="tnx">Suivante</button></div>';
+        '<div class="qact">' + (P.typed.ok ? '' : '<button class="btn alt" id="over">J’avais bon</button>') + '<button class="btn" id="tnx">Suivante</button></div>';
     }
-    else if (!P.shown && c.kind !== 'mem') body += (c.qh ? '<textarea class="mine" id="mine" placeholder="Ton plan, en quelques mots (optionnel) — priorités, actions, qui tu appelles">' + esc(P.mine || '') + '</textarea>' : '') + '<button class="btn" id="show">Voir la réponse</button>';
+    else if (!P.shown && c.kind !== 'mem') body += (c.qh ? '<textarea class="mine" id="mine" placeholder="Ton plan, en quelques mots (optionnel) — priorités, actions, qui tu appelles">' + esc(P.mine || '') + '</textarea>' : '') + '<div class="qact"><button class="btn" id="show">Voir la réponse</button></div>';
     else if (P.shown)
-      body += (P.mine ? '<div class="mineShown"><b>Ta réponse</b>' + esc(P.mine) + '</div>' : '') + '<div class="ans">' + c.a + '</div>' + after + '<div style="display:flex;gap:10px"><button class="btn ko" id="no">À revoir</button><button class="btn ok" id="yes">Je savais</button></div>';
+      body += (P.mine ? '<div class="mineShown"><b>Ta réponse</b>' + esc(P.mine) + '</div>' : '') + '<div class="ans">' + c.a + '</div>' + after + '<div class="qact"><button class="btn ko" id="no">À revoir</button><button class="btn ok" id="yes">Je savais</button></div>';
   }
   $app.innerHTML = head + body + '</div></div>';
   var ansEl = document.querySelector('.ans'); if (ansEl && P.shown) linkify(ansEl, null);
@@ -793,6 +854,85 @@ function play() {
   if ((x = document.getElementById('no'))) x.addEventListener('click', function () { grade(c, false); nextQ(false); });
 }
 
+
+/* ---------- Memory Items hub: learn first, then recite ---------- */
+function memHub() {
+  var sec = SEC['a321/mem']; if (!sec) return home();
+  var mem = sec.codes.filter(function (c) { return +c.slice(3) <= 10; }), co = sec.codes.filter(function (c) { return +c.slice(3) > 10; });
+  function btn(code, cls) {
+    var f = D.fiches[code], hasQ = cls !== 'co';
+    return '<div class="mbtn ' + (cls || '') + '"><a class="l" href="#/f/' + code + '">' + esc(f.title) + '<small>' + esc(code) + ' · apprendre</small></a>' +
+      (hasQ ? '<a class="r" href="#/quiz/mem?f=' + code + '">Réciter ▶</a>' : '<a class="r" href="#/f/' + code + '/s4">Scénario commandant ▶</a>') + '</div>';
+  }
+  $app.innerHTML = topbar('Memory Items', { back: '#/' }) + '<div class="wrap">' +
+    '<div class="note">1) Touche un item pour l’<b>apprendre</b> : déclencheur, actions, pourquoi, suite ECAM / QRH, scénario commandant niveau line check, rapports. 2) Touche « Réciter » pour le quiz étape par étape. 3) Quand tout est vert : le quiz complet.</div>' +
+    '<h2 class="lab">Les 10 [MEM] du FCOM</h2><div class="mgrid">' + mem.map(function (c) { return btn(c, ''); }).join('') + '</div>' +
+    '<h2 class="lab">Actions immédiates — pas des [MEM]</h2><div class="mgrid">' + co.map(function (c) { return btn(c, 'co'); }).join('') + '</div>' +
+    '<a class="btn" style="background:#b91c1c" href="#/quiz/mem">Quiz — tous les Memory Items</a></div>';
+}
+
+/* ---------- Rapport express: dictate, structure, copy into Icarus ---------- */
+var SR_LIST = ['Défaut qui touche le pilotage ou rend l’avion inapte', 'Arrêt moteur en vol', 'Feu, fumée ou émanations', 'MAYDAY ou PAN PAN', 'Dépassement d’une limitation avion',
+  'Panne ou dégradation des communications', 'Écart d’altitude > 300 ft', 'Erreur de navigation (écart de route)', 'Perte de séparation, quasi-collision, TCAS RA ou alerte GPWS',
+  'Alarme de décrochage ou alpha floor', 'Turbulence importante, cisaillement, foudre, météo sévère', 'Laser, oiseau, drone ou dommage par objet', 'Évacuation ou débarquement rapide',
+  'Chargement incorrect (carburant, fret, DG)', 'Erreur importante de masse et centrage', 'Soutien ou installations au sol déficients', 'Dommage au sol, à l’avion ou à des biens',
+  'Incursion ou sortie de piste / voie de circulation', 'Perte de freinage ou de contrôle directionnel au sol', 'Décollage interrompu', 'Approche ou atterrissage sur la mauvaise piste',
+  'Approche instable poursuivie jusqu’à l’atterrissage', 'Atterrissage dur (soupçonné ou confirmé)', 'Atterrissage sous le carburant minimum de déroutement', 'Erreur de plan de vol',
+  'Maladie contagieuse, malaise grave, blessure, incapacité ou décès à bord', 'Fatigue', 'Équipement d’urgence défectueux ou insuffisant', 'Lacune de procédure ou de manuel',
+  'Intervention : passager perturbateur ou ivre', 'Intervention illicite (alerte à la bombe, détournement)', 'Manquement aux procédures de sûreté', 'Activité criminelle soupçonnée',
+  'Toute situation où la sécurité a pu être compromise', 'Information utile à la sécurité des vols'];
+var PR_LIST = ['Situation anormale au sol ou en vol', 'Information utile aux Opérations aériennes', 'Chiffres finaux reçus moins de 5 min avant le départ prévu',
+  'Retard > 10 min (hors ATC, traiteur, avitaillement, arrivée tardive, fouille des bagages, PNC)', 'Retard > 30 min avec passagers à bord'];
+var RF = ['date', 'vol', 'immat', 'route', 'phase', 'quoi', 'actions', 'resultat', 'facteurs', 'suggestion'];
+function rapport() {
+  var r = LS.get('rpt', {}); r.sr = r.sr || []; r.pr = r.pr || []; r.lang = r.lang || 'fr';
+  function inp(k, lab, ph, ta) { return '<label for="r_' + k + '">' + lab + '</label>' + (ta ? '<textarea id="r_' + k + '" data-k="' + k + '" placeholder="' + esc(ph) + '">' + esc(r[k] || '') + '</textarea>' : '<input id="r_' + k + '" data-k="' + k + '" placeholder="' + esc(ph) + '" value="' + esc(r[k] || '') + '">'); }
+  var phases = ['', 'Au poste (avant le départ)', 'Roulage', 'Décollage', 'Montée', 'Croisière', 'Descente', 'Approche', 'Atterrissage', 'Au sol après l’arrivée'];
+  $app.innerHTML = topbar('Rapport express', { back: '#/' }) + '<div class="wrap">' +
+    '<div class="note">Touche une case, puis le <b>micro du clavier</b> pour dicter. Le brouillon reste sur cet appareil. Dicte <b>après</b> le vol, hors du poste (aucun enregistrement en devoir — Policy Manual §2.17). Fiche : CMD-20.</div>' +
+    '<div class="panel rf"><h3>Le vol</h3><div class="row2"><div>' + inp('date', 'Date et heure UTC', 'ex. 08 DEC 2026 1420Z') + '</div><div>' + inp('vol', 'Vol', 'ex. TS 110') + '</div></div>' +
+    '<div class="row2"><div>' + inp('immat', 'Immatriculation', 'ex. C-GOIK') + '</div><div>' + inp('route', 'De / vers', 'ex. YUL–LIS') + '</div></div>' +
+    '<label for="r_phase">Phase</label><select id="r_phase" data-k="phase">' + phases.map(function (p) { return '<option' + (r.phase === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="panel rf"><h3>Les faits</h3>' + inp('quoi', 'Ce qui s’est passé (chronologique)', 'Heure, position, niveau, ce que vous avez vu ou entendu…', 1) +
+    inp('actions', 'Ce que l’équipage a fait', 'Procédures, annonces, coordination…', 1) + inp('resultat', 'Résultat et conséquences', 'Déroutement, retard, dommages, blessés…', 1) +
+    inp('facteurs', 'Facteurs et menaces (optionnel)', 'Météo, fatigue, charge de travail, ATC…', 1) + inp('suggestion', 'Pour éviter la répétition (optionnel)', 'Procédure, formation, équipement…', 1) + '</div>' +
+    '<div class="panel"><h3>Safety Report ? (MAN EX §12.4)</h3><div id="srl">' + SR_LIST.map(function (t, i) { return '<label class="chk"><input type="checkbox" data-sr="' + (i + 1) + '"' + (r.sr.indexOf(i + 1) >= 0 ? ' checked' : '') + '><span>' + (i + 1) + '. ' + esc(t) + '</span></label>'; }).join('') + '</div></div>' +
+    '<div class="panel"><h3>Pilot Report ? (MAN EX §5.1.55)</h3><div id="prl">' + PR_LIST.map(function (t, i) { return '<label class="chk"><input type="checkbox" data-pr="' + (i + 1) + '"' + (r.pr.indexOf(i + 1) >= 0 ? ' checked' : '') + '><span>' + esc(t) + '</span></label>'; }).join('') + '</div></div>' +
+    '<div class="panel"><h3>Texte à copier dans Icarus</h3><div id="verdict"></div><div class="tools" style="margin-bottom:10px"><button class="chip' + (r.lang === 'fr' ? ' on' : '') + '" data-l="fr">Rubriques FR</button><button class="chip' + (r.lang === 'en' ? ' on' : '') + '" data-l="en">Headings EN</button></div>' +
+    '<div class="rout" id="rout"></div><div class="qact" style="position:static;background:none"><button class="btn" id="rcopy">Copier</button>' + (navigator.share ? '<button class="btn alt" id="rshare">Partager</button>' : '') + '</div></div>' +
+    '<div class="panel"><h3>Ensuite</h3><label class="chk"><input type="checkbox"><span>Défaut avion inscrit dans l’<b>eTLB</b></span></label><label class="chk"><input type="checkbox"><span>Rapport(s) soumis dans <b>Icarus</b></span></label><label class="chk"><input type="checkbox"><span><b>ALPA</b> avisée (en cas de doute : appeler un représentant)</span></label><label class="chk"><input type="checkbox"><span>Notes personnelles conservées (OFP, heures)</span></label>' +
+    '<button class="btn ko" id="rclear" style="margin-top:12px">Effacer le brouillon</button></div></div>';
+  function save() { LS.set('rpt', r); out(); }
+  function out() {
+    var en = r.lang === 'en', L = en ? ['PILOT / SAFETY REPORT', 'Date/time (UTC)', 'Flight', 'Registration', 'Route', 'Phase', 'What happened', 'Crew actions', 'Outcome', 'Contributing factors / threats', 'Suggestions', 'Reportable event (OPS MAN 12.4)']
+      : ['RAPPORT', 'Date et heure (UTC)', 'Vol', 'Immatriculation', 'Route', 'Phase', 'Ce qui s’est passé', 'Actions de l’équipage', 'Résultat', 'Facteurs / menaces', 'Suggestions', 'Événement à déclarer (MAN EX 12.4)'];
+    var t = L[0] + '\n' + [[1, 'date'], [2, 'vol'], [3, 'immat'], [4, 'route'], [5, 'phase']].filter(function (x) { return r[x[1]]; }).map(function (x) { return L[x[0]] + ' : ' + r[x[1]]; }).join('\n');
+    [[6, 'quoi'], [7, 'actions'], [8, 'resultat'], [9, 'facteurs'], [10, 'suggestion']].forEach(function (x) { if (r[x[1]]) t += '\n\n' + L[x[0]] + '\n' + r[x[1]]; });
+    if (r.sr.length) t += '\n\n' + L[11] + ' : ' + r.sr.slice().sort(function (a, b) { return a - b; }).map(function (n) { return n + ' (' + SR_LIST[n - 1] + ')'; }).join(' ; ');
+    document.getElementById('rout').textContent = t;
+    var v = [];
+    if (r.sr.length) v.push('<b>Safety Report</b> : oui (§12.4 n° ' + r.sr.join(', ') + ')');
+    if (r.pr.length) v.push('<b>Pilot Report</b> : oui');
+    if (!v.length) v.push('Aucune case cochée : un rapport reste utile si quelque chose sortait de l’ordinaire (§12.4 n° 35).');
+    if (r.sr.length && r.pr.length) v.push('Les deux : le Pilot Report ne remplace pas le Safety Report.');
+    document.getElementById('verdict').innerHTML = '<div class="verdict" style="background:' + (r.sr.length ? '#fdecec' : '#eaf2fb') + '">' + v.join('<br>') + '<br>Puis : aviser l’<b>ALPA</b>.</div>';
+    return t;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (el) {
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function () { r[el.getAttribute('data-k')] = el.value; save(); });
+  });
+  document.getElementById('srl').addEventListener('change', function (e) { var n = +e.target.getAttribute('data-sr'), k = r.sr.indexOf(n); if (e.target.checked && k < 0) r.sr.push(n); if (!e.target.checked && k >= 0) r.sr.splice(k, 1); save(); });
+  document.getElementById('prl').addEventListener('change', function (e) { var n = +e.target.getAttribute('data-pr'), k = r.pr.indexOf(n); if (e.target.checked && k < 0) r.pr.push(n); if (!e.target.checked && k >= 0) r.pr.splice(k, 1); save(); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-l]'), function (b) { b.addEventListener('click', function () { r.lang = b.getAttribute('data-l'); save(); rapport(); }); });
+  document.getElementById('rcopy').addEventListener('click', function () {
+    var t = out(), b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copié ✓'; setTimeout(function () { b.textContent = 'Copier'; }, 1800); })
+      .catch(function () { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); b.textContent = 'Copié ✓'; } catch (e) {} ta.remove(); });
+  });
+  var sh = document.getElementById('rshare'); if (sh) sh.addEventListener('click', function () { navigator.share({ text: out() }).catch(function () {}); });
+  document.getElementById('rclear').addEventListener('click', function () { if (!confirm('Effacer le brouillon ?')) return; LS.set('rpt', {}); rapport(); });
+  out();
+}
 /* ---------- service worker ---------- */
 if ('serviceWorker' in navigator) {
   var hadController = !!navigator.serviceWorker.controller;
