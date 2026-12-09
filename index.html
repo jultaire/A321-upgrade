@@ -54,6 +54,7 @@ h2.lab { font-family: var(--cond); font-size: 20px; letter-spacing: 0.06em; text
 .sec > header .chev { flex: none; font-size: 22px; transition: transform .2s; }
 .sec.open > header .chev { transform: rotate(90deg); }
 .sec:not(.open) > .list { display: none; }
+.okans{background:#e8f6ec;border:2px solid #15803d;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:19px;font-weight:700;color:#0b2a55;line-height:1.35}.okans span{display:block;font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#15803d;margin-bottom:2px}
 .qact { position: sticky; bottom: calc(var(--sb) + 8px); z-index: 6; display: flex; gap: 10px; padding: 10px 0 2px; background: linear-gradient(rgba(255,255,255,0), #fff 35%); }
 .qact .btn { flex: 1; }
 .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-bottom: 16px; }
@@ -215,7 +216,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'ab0e428f7c';
+var ITER = 310000, VERSION = '398458c88f';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -681,10 +682,13 @@ function deck(id) {
   if (!d) return quizHome();
   if (parts[1] && parts[1].indexOf('f=') === 0) { SEL[did] = [decodeURIComponent(parts[1].slice(2))]; }
   var sel = SEL[did] || [];
-  var pool = d.bysec && sel.length ? d.cards.filter(function (c) { return sel.indexOf(c.sec) >= 0; }) : d.cards;
+  var pool = d.groups && sel.length ? d.cards.filter(function (c) { return sel.indexOf(c.grp) >= 0; }) : d.bysec && sel.length ? d.cards.filter(function (c) { return sel.indexOf(c.sec) >= 0; }) : d.cards;
   var s = deckStats(d, pool);
   var pick = '';
-  if (d.bysec) {
+  if (d.groups) {
+    pick = '<div class="panel"><h3>Groupes à réviser</h3><div class="pick" id="pick"><button class="chip' + (sel.length ? '' : ' on') + '" data-c="">Tous</button>' +
+      d.groups.map(function (g) { var on = sel.indexOf(g.id) >= 0; return '<button class="chip' + (on ? ' on' : '') + '" data-c="' + g.id + '" style="' + (on ? '' : 'border-color:' + g.color + ';color:' + g.color) + '">' + esc(g.name) + '</button>'; }).join('') + '</div></div>';
+  } else if (d.bysec) {
     var cid = d.coll || did.slice(1), c = D.colls.filter(function (x) { return x.id === cid; })[0], has = {}; d.cards.forEach(function (x) { has[x.sec] = 1; });
     pick = '<div class="panel"><h3>Fiches à réviser</h3><div class="pick" id="pick"><button class="chip' + (sel.length ? '' : ' on') + '" data-c="">Toutes</button>' +
       c.sections.map(function (sc) { return sc.codes.filter(function (code) { return has[code]; }).map(function (code) { return '<button class="chip' + (sel.indexOf(code) >= 0 ? ' on' : '') + '" data-c="' + code + '" style="' + (sel.indexOf(code) >= 0 ? '' : 'border-color:' + sc.color + ';color:' + sc.color) + '">' + esc(code.replace('A321-', '').replace('CMD-', '')) + '</button>'; }).join(''); }).join('') + '</div></div>';
@@ -798,7 +802,7 @@ function play() {
       if (P.picked !== null) { if (i === c.ok) cls = ' right'; else if (i === P.picked) cls = ' wrong'; }
       return '<button class="opt' + cls + '" data-i="' + i + '"' + (P.picked !== null ? ' disabled' : '') + '>' + esc(c.opts[i]) + '</button>';
     }).join('');
-    if (P.picked !== null) body += (P.picked === c.ok ? '<p style="color:#15803d;font-weight:700;font-size:20px;margin:4px 0 10px">Bonne réponse.</p>' : '<p style="color:#b91c1c;font-weight:700;font-size:20px;margin:4px 0 10px">Pas tout à fait.</p>') + after + '<div class="qact"><button class="btn" id="nx">Suivant</button></div>';
+    if (P.picked !== null) body += (P.picked === c.ok ? '<p style="color:#15803d;font-weight:700;font-size:20px;margin:4px 0 10px">Bonne réponse.</p>' : '<p style="color:#b91c1c;font-weight:700;font-size:20px;margin:4px 0 10px">Pas tout à fait.</p><div class="okans"><span>Bonne réponse</span>' + esc(c.opts[c.ok]) + '</div>') + after + '<div class="qact"><button class="btn" id="nx">Suivant</button></div>';
   } else {
     if (!P.shown && c.kind === 'mem') {
       var tmp = document.createElement('div'); tmp.innerHTML = c.a;
