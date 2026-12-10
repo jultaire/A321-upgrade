@@ -149,6 +149,17 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 2px; 
 .bmf { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .bmf img { display: block; width: 100%; height: auto; border-radius: 8px; background: #dfe6ef; border: 2px solid #1f3352; }
 .bmf figcaption { font-size: 18px; line-height: 1.3; color: var(--ink); }
+.sq { display: flex; flex-direction: column; gap: 12px; }
+.sqb { border: 1.5px solid #b8cce4; border-radius: 10px; overflow: hidden; background: #ffffff; }
+.sqw { padding: 7px 12px; background: #e4eef9; font-size: 19px; font-weight: 800; line-height: 1.25; color: #0b2447; border-bottom: 1px solid #cddcee; }
+.sqw::before { content: '▶ '; color: #1fb5d8; }
+.sqr { display: flex; gap: 10px; align-items: flex-start; padding: 7px 12px; border-top: 1px solid #edf2f8; }
+.sqr:first-of-type { border-top: 0; }
+.sqc { flex: none; min-width: 58px; text-align: center; padding: 3px 7px; border-radius: 6px; color: #ffffff; font-size: 14px; font-weight: 800; letter-spacing: .03em; line-height: 1.3; margin-top: 1px; }
+.sqx { font-size: 18px; line-height: 1.35; color: var(--ink); }
+.sqn { padding: 6px 12px; font-size: 16px; line-height: 1.35; color: #475569; font-style: italic; border-top: 1px solid #edf2f8; }
+.sqt { color: #7c2d12; font-style: normal; font-weight: 700; background: #fffbeb; }
+.sqa { margin: 0; padding-left: 18px; text-align: left; } .sqa li { margin: 4px 0; }
 .scope { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 2px 0; }
 .scope a { padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); font-size: 16px; font-weight: 700; color: var(--ink); text-decoration: none; }
 .scope a.on { background: var(--navy); border-color: var(--navy); color: #fff; }
@@ -216,7 +227,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '9f1d7d1536';
+var ITER = 310000, VERSION = '342b222a81';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
