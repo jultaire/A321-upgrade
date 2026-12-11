@@ -227,7 +227,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '342b222a81';
+var ITER = 310000, VERSION = '680ced7ef0';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -345,6 +345,7 @@ function renderRoute() {
   if (h[0] === 'c') return coll(h[1]);
   if (h[0] === 'f') { var sq = (h[2] || '').split('?q='); return fiche(decodeURIComponent(h[1]), sq[0], sq[1] ? decodeURIComponent(sq[1]) : ''); }
   if (h[0] === 'search') return search(h[1]);
+  if (h[0] === 'archive') return archive();
   if (h[0] === 'fav') return favs();
   if (h[0] === 'quiz') return h[1] ? deck(h[1]) : quizHome();
   if (h[0] === 'play') return play();
@@ -438,15 +439,16 @@ function hydrate(root) {
 
 /* ---------- views ---------- */
 function home() {
-  var tiles = D.colls.map(function (c) {
+  var tiles = D.colls.filter(function (c) { return !c.arch; }).map(function (c) {
     var n = c.sections.reduce(function (a, s) { return a + s.codes.length; }, 0);
     var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)', etlb: 'linear-gradient(135deg,#0369a1,#0b2a55)', prep: 'linear-gradient(135deg,#991b1b,#0f766e)', cc: 'linear-gradient(135deg,#0b2a55,#b91c1c)', nat: 'linear-gradient(135deg,#0c4a6e,#0e7490)', rev: 'linear-gradient(135deg,#334155,#b45309)' }[c.id] || 'linear-gradient(135deg,#475569,#1d5fa8)';
     return '<a class="tile" style="background:' + bg + '" href="#/c/' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.sub) + ' · ' + n + ' fiches</span></a>';
   }).join('');
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)" href="#/mem"><b>Memory Items</b><span>Apprendre chaque [MEM] et les actions du commandant, puis réciter</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#065f46,#0b2a55)" href="#/rapport"><b>Rapport express</b><span>Dicter un Pilot Report ou un Safety Report · copier dans Icarus · aviser l’ALPA</span></a>';
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · examens · rappel des fiches</span></a>';
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · séquence · rappel des fiches</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/fav"><b>Favoris</b><span>' + LS.get('fav', []).length + ' fiche(s) marquée(s) ★</span></a>';
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#64748b,#334155)" href="#/archive"><b>Archive</b><span>Command Course et ses quiz · toujours consultables</span></a>';
   var rec = LS.get('recent', []).filter(function (c) { return D.fiches[c]; });
   var dk = document.documentElement.classList.contains('dark');
   $app.innerHTML = topbar('A321 Captain Upgrade', { right: '<button class="ib" id="themeb" aria-label="Mode nuit">' + (dk ? ICON.sun : ICON.moon) + '</button>' }) + '<div class="wrap"><a class="search" href="#/search">' + ICON.search + '<input readonly placeholder="Rechercher : VLE, MedLink, 1,25 %…"></a>' +
@@ -461,7 +463,7 @@ function coll(cid) {
   OPENS = LS.get('open', {});
   var c = D.colls.filter(function (x) { return x.id === cid; })[0];
   if (!c) return home();
-  $app.innerHTML = topbar(c.name, { back: '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' +
+  $app.innerHTML = topbar(c.name, { back: c.arch ? '#/archive' : '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' +
     (SCOPES[cid === 'prep' ? 'sim' : cid] ? '<a class="search" href="#/search/' + (cid === 'prep' ? 'sim' : cid) + '" style="margin-bottom:14px">' + ICON.search + '<input readonly placeholder="Rechercher dans ' + SCOPES[cid === 'prep' ? 'sim' : cid].label + '"></a>' : '') + c.sections.map(function (s) {
     var op = OPENS[cid + '/' + s.id] ? ' open' : '';
     return '<div class="sec' + op + '" data-k="' + esc(cid + '/' + s.id) + '"><header style="background:' + s.color + '"><div class="hx"><b>' + esc(s.name) + '</b><span>' + esc(s.sub) + '</span></div><span class="cnt">' + s.codes.length + '</span><span class="chev">▶</span></header><div class="list">' + s.codes.map(ficheRow).join('') + '</div></div>';
@@ -644,12 +646,23 @@ function deckStats(d, cards) {
   cards.forEach(function (c) { if (c.ta && !c.qh) typed++; var r = st[c.id]; if (!r) nw++; else { if (r.d <= now) due++; if (r.b >= 3) ok++; if (r.w) bad++; } });
   return { n: cards.length, nw: nw, due: due, ok: ok, bad: bad, typed: typed };
 }
+function deckTile(d) {
+  var s = deckStats(d, d.cards);
+  return '<a class="deck" style="background:' + d.color + '" href="' + (d.id === 'mem' ? '#/mem' : '#/quiz/' + d.id) + '"><b>' + esc(d.name) + '</b><span>' + esc(d.sub) + '</span>' +
+    '<div class="stats"><i>' + s.n + ' questions</i><i>' + s.nw + ' nouvelles</i><i>' + s.due + ' à revoir</i><i>' + s.ok + ' acquises</i>' + (s.bad ? '<i>' + s.bad + ' erreurs</i>' : '') + '</div></a>';
+}
+function archive() {
+  var cs = D.colls.filter(function (c) { return c.arch; }).map(function (c) {
+    var n = c.sections.reduce(function (a, s) { return a + s.codes.length; }, 0);
+    return '<a class="tile" style="background:linear-gradient(135deg,#0b2a55,#b91c1c)" href="#/c/' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.sub) + ' · ' + n + ' fiches</span></a>';
+  }).join('');
+  var ds = D.decks.filter(function (d) { return d.arch; }).map(deckTile).join('');
+  $app.innerHTML = topbar('Archive', { back: '#/' }) + '<div class="wrap"><div class="note">Contenu terminé, gardé pour consultation. La progression des quiz est conservée.</div>' +
+    '<h2 class="lab">Cours</h2><div class="tiles">' + cs + '</div><h2 class="lab">Quiz du Command Course</h2>' + ds + '</div>';
+}
 function quizHome() {
-  $app.innerHTML = topbar('Quiz & révision', { back: '#/' }) + '<div class="wrap">' + D.decks.map(function (d) {
-    var s = deckStats(d, d.cards);
-    return '<a class="deck" style="background:' + d.color + '" href="' + (d.id === 'mem' ? '#/mem' : '#/quiz/' + d.id) + '"><b>' + esc(d.name) + '</b><span>' + esc(d.sub) + '</span>' +
-      '<div class="stats"><i>' + s.n + ' questions</i><i>' + s.nw + ' nouvelles</i><i>' + s.due + ' à revoir</i><i>' + s.ok + ' acquises</i>' + (s.bad ? '<i>' + s.bad + ' erreurs</i>' : '') + '</div></a>';
-  }).join('') + '<p style="color:#4a5d78;font-size:15px;line-height:1.4">Répétition espacée : une question réussie revient dans 1, 3, 7, 14 puis 30 jours ; une erreur revient tout de suite. La progression reste sur cet appareil.</p>' +
+  $app.innerHTML = topbar('Quiz & révision', { back: '#/' }) + '<div class="wrap">' + D.decks.filter(function (d) { return !d.arch; }).map(deckTile).join('') +
+    '<a class="deck" style="background:linear-gradient(135deg,#64748b,#334155)" href="#/archive"><b>Archive</b><span>Quiz du Command Course : examen blanc, quiz par jour, MAN OPS, PSTAR, examen limitations</span></a>' + '<p style="color:#4a5d78;font-size:15px;line-height:1.4">Répétition espacée : une question réussie revient dans 1, 3, 7, 14 puis 30 jours ; une erreur revient tout de suite. La progression reste sur cet appareil.</p>' +
     '<div class="panel"><h3>Sauvegarder ma progression</h3><p style="margin:0 0 12px;color:#4a5d78;font-size:16px;line-height:1.35">Pour passer de l’iPhone à l’iPad, ou garder une copie : exporte un fichier, puis importe-le sur l’autre appareil. Les deux progressions sont fusionnées.</p>' +
     '<div class="tools"><button class="btn" id="exp">Exporter (fichier)</button><label class="btn alt" for="impf">Importer un fichier</label><input type="file" id="impf" accept=".json,application/json" hidden></div><p id="impmsg" style="margin:10px 0 0;font-size:16px;color:#15803d"></p></div></div>';
   document.getElementById('exp').addEventListener('click', exportProgress);
@@ -704,7 +717,7 @@ function deck(id) {
     pick = '<div class="panel"><h3>Fiches à réviser</h3><div class="pick" id="pick"><button class="chip' + (sel.length ? '' : ' on') + '" data-c="">Toutes</button>' +
       c.sections.map(function (sc) { return sc.codes.filter(function (code) { return has[code]; }).map(function (code) { return '<button class="chip' + (sel.indexOf(code) >= 0 ? ' on' : '') + '" data-c="' + code + '" style="' + (sel.indexOf(code) >= 0 ? '' : 'border-color:' + sc.color + ';color:' + sc.color) + '">' + esc(code.replace('A321-', '').replace('CMD-', '')) + '</button>'; }).join(''); }).join('') + '</div></div>';
   }
-  $app.innerHTML = topbar(d.name, { back: did === 'mem' ? '#/mem' : '#/quiz' }) + '<div class="wrap">' + (did === 'mem' ? '<a class="btn alt" href="#/mem" style="margin-bottom:12px">◀ Apprendre d’abord (fiches MI)</a>' : '') + (d.note ? '<div class="note">' + esc(d.note) + '</div>' : '') + pick +
+  $app.innerHTML = topbar(d.name, { back: did === 'mem' ? '#/mem' : d.arch ? '#/archive' : '#/quiz' }) + '<div class="wrap">' + (did === 'mem' ? '<a class="btn alt" href="#/mem" style="margin-bottom:12px">◀ Apprendre d’abord (fiches MI)</a>' : '') + (d.note ? '<div class="note">' + esc(d.note) + '</div>' : '') + pick +
     '<div class="panel"><h3>' + s.n + ' questions</h3><div class="stats" style="margin:0 0 14px"><i style="background:#e4eef9">' + s.nw + ' nouvelles</i><i style="background:#e4eef9">' + s.due + ' à revoir</i><i style="background:#e4eef9">' + s.ok + ' acquises</i><i style="background:#fdecec">' + s.bad + ' erreurs</i></div>' +
     (d.ordered ? '' : '<div class="qn"><span>Combien de questions ?</span><div id="qn">' + [10, 25, 50, 0].map(function (n) { return '<button class="chip' + (qn() === n ? ' on' : '') + '" data-n="' + n + '">' + (n || 'Toutes') + '</button>'; }).join('') + '</div></div>') +
     '<div style="display:flex;flex-direction:column;gap:10px"><button class="btn" data-m="smart">' + (d.ordered ? 'Session — à faire / à revoir' : 'Session — priorité à ce qui est à revoir') + '</button>' +
