@@ -227,7 +227,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '3214963e94';
+var ITER = 310000, VERSION = '95cde332c0';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -345,6 +345,7 @@ function renderRoute() {
   if (h[0] === 'c') return coll(h[1]);
   if (h[0] === 'f') { var sq = (h[2] || '').split('?q='); return fiche(decodeURIComponent(h[1]), sq[0], sq[1] ? decodeURIComponent(sq[1]) : ''); }
   if (h[0] === 'search') return search(h[1]);
+  if (h[0] === 'sim') return simView();
   if (h[0] === 'archive') return archive();
   if (h[0] === 'fav') return favs();
   if (h[0] === 'quiz') return h[1] ? deck(h[1]) : quizHome();
@@ -390,6 +391,23 @@ function bindTrk(code) {
   });
   var t = document.getElementById('mynote'), tm = null;
   t.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { trkSet(code, { n: t.value }); document.getElementById('mymeta').textContent = 'Enregistré · ' + trkGet(code).d; }, 400); });
+}
+var SIMP = null;
+function loadSim() {
+  if (!SIMP) SIMP = fetch('sim.enc').then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); })
+    .then(function (ab) { return decrypt(KEY, new Uint8Array(ab)); }).then(function (m) {
+      if (!window.SIMUI) {
+        var st = document.createElement('style'); st.textContent = m.css; document.head.appendChild(st);
+        var sc = document.createElement('script'); sc.textContent = m.js; document.head.appendChild(sc);
+      }
+      return window.SIMUI;
+    }).catch(function (e) { SIMP = null; throw e; });
+  return SIMP;
+}
+function simView() {
+  $app.innerHTML = topbar('Cockpit ECAM — pilote ELEC / HYD', { back: '#/' }) + '<div class="wrap" id="simroot"><p style="color:#4a5d78">Chargement…</p></div>';
+  loadSim().then(function (S) { var el = document.getElementById('simroot'); if (el && S) S.mount(el, { sound: true }); })
+    .catch(function () { var el = document.getElementById('simroot'); if (el) el.innerHTML = '<p style="color:#b45309">Simulateur non chargé : ouvre l’app une fois avec du réseau.</p>'; });
 }
 function loadBM() {
   if (!BMP) BMP = fetch('bm.enc').then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); })
@@ -444,6 +462,7 @@ function home() {
     var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)', etlb: 'linear-gradient(135deg,#0369a1,#0b2a55)', prep: 'linear-gradient(135deg,#991b1b,#0f766e)', cc: 'linear-gradient(135deg,#0b2a55,#b91c1c)', nat: 'linear-gradient(135deg,#0c4a6e,#0e7490)', rev: 'linear-gradient(135deg,#334155,#b45309)' }[c.id] || 'linear-gradient(135deg,#475569,#1d5fa8)';
     return '<a class="tile" style="background:' + bg + '" href="#/c/' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.sub) + ' · ' + n + ' fiches</span></a>';
   }).join('');
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#05080b,#1d5fa8)" href="#/sim"><b>Cockpit ECAM</b><span>Pilote : panneaux ELEC · EMER ELEC · HYD, E/WD et SD, CLR · STS · RCL, 4 scénarios</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)" href="#/mem"><b>Memory Items</b><span>Apprendre chaque [MEM] et les actions du commandant, puis réciter</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#065f46,#0b2a55)" href="#/rapport"><b>Rapport express</b><span>Dicter un Pilot Report ou un Safety Report · copier dans Icarus · aviser l’ALPA</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · séquence · rappel des fiches</span></a>';
