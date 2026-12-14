@@ -227,7 +227,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '670aea9870';
+var ITER = 310000, VERSION = 'c6e88bc9ab';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -273,30 +273,68 @@ function decrypt(key, blob) {
     return new Response(ds).text();
   }).then(function (t) { return JSON.parse(t); });
 }
+var FRESH = false;
+function freshBlob() {          // contourne le cache (entrée corrompue ou périmée) : télécharge data.enc directement
+  return fetch('data.enc?fresh=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); })
+    .then(function (ab) {
+      var u8 = new Uint8Array(ab);
+      if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.open(k).then(function (c) { c.put('data.enc', new Response(ab.slice(0))); }); }); }).catch(function () {});
+      return u8;
+    });
+}
+function showApp(d) {           // une erreur d'affichage n'est PAS un mauvais mot de passe
+  try { ready(d); return true; } catch (e) {
+    try { location.hash = '#/'; renderRoute(); return true; } catch (e2) {
+      $app.innerHTML = '<div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Mot de passe accepté, mais erreur d’affichage : ' + esc(String(e2 && e2.message || e2)) + '</p>' +
+        '<button class="btn" id="fix" style="background:#27bde6;color:#0b2a55">Réparer l’app</button></div>';
+      document.getElementById('fix').addEventListener('click', repairApp);
+      return false;
+    }
+  }
+}
+function repairApp() {          // vide les caches et le service worker ; garde la progression (localStorage)
+  var jobs = [];
+  if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+  if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+  Promise.all(jobs).catch(function () {}).then(function () { location.replace(location.pathname + '?r=' + Date.now() + '#/'); });
+}
 function start() {
   loadBlob().then(function (blob) {
     var saved = LS.get('key', null);
     if (!saved) return login(blob);
     return crypto.subtle.importKey('raw', unb64(saved), { name: 'AES-GCM' }, false, ['decrypt'])
-      .then(function (k) { KEY = k; return decrypt(k, blob); }).then(ready).catch(function () { LS.set('key', null); login(blob); });
+      .then(function (k) { KEY = k; return decrypt(k, blob).catch(function () { return freshBlob().then(function (b) { BLOB = b; return decrypt(k, b); }); }); })
+      .then(showApp, function () { LS.set('key', null); login(BLOB || blob); });
   }).catch(function () {
     $app.innerHTML = '<div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Impossible de charger les données. Ouvre l’app une première fois avec du réseau.</p></div>';
   });
 }
 function login(blob) {
   $app.innerHTML = '<form class="login" id="lf"><h1>A321<br>Captain<br>Upgrade</h1><p>Contenu chiffré. Entre ton mot de passe.</p>' +
-    '<input type="password" id="pw" autocomplete="current-password" placeholder="Mot de passe">' +
+    '<input type="password" id="pw" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Mot de passe">' +
     '<label><input type="checkbox" id="rem" checked> Rester connecté sur cet appareil</label>' +
-    '<button class="btn" style="background:#27bde6;color:#0b2a55" type="submit">Ouvrir</button><div class="err" id="err"></div></form>';
+    '<button class="btn" style="background:#27bde6;color:#0b2a55" type="submit">Ouvrir</button><div class="err" id="err"></div>' +
+    '<p style="margin-top:18px;font-size:13px"><a href="#" id="fixl" style="color:#4a5d78">Problème de connexion ? Réparer l’app (vide le cache, garde ta progression)</a></p></form>';
+  document.getElementById('fixl').addEventListener('click', function (e) { e.preventDefault(); repairApp(); });
   document.getElementById('lf').addEventListener('submit', function (e) {
     e.preventDefault();
-    var pw = document.getElementById('pw').value, err = document.getElementById('err');
+    var raw = document.getElementById('pw').value, err = document.getElementById('err');
     err.textContent = 'Déchiffrement…';
-    var key;
-    deriveKey(pw, blob.slice(4, 20)).then(function (k) { key = k; KEY = k; return decrypt(k, blob); }).then(function (d) {
-      if (document.getElementById('rem').checked) crypto.subtle.exportKey('raw', key).then(function (raw) { LS.set('key', b64(raw)); });
-      ready(d);
-    }).catch(function () { err.textContent = 'Mot de passe incorrect.'; });
+    var key, salt = function (b) { return b.slice(4, 20); };
+    var tryPw = function (pw, b) { return deriveKey(pw, salt(b)).then(function (k) { key = k; return decrypt(k, b); }); };
+    // 1) mot de passe tel quel ; 2) sans espaces parasites ; 3) data.enc retéléchargé (cache corrompu ou périmé)
+    tryPw(raw, blob)
+      .catch(function () { if (raw.trim() !== raw) return tryPw(raw.trim(), blob); throw 0; })
+      .catch(function () {
+        if (FRESH) throw 'pw';
+        err.textContent = 'Vérification du fichier de données…';
+        return freshBlob().then(function (b) { FRESH = true; BLOB = blob = b; return tryPw(raw.trim(), b); }, function () { throw 'net'; });
+      })
+      .then(function (d) {
+        KEY = key;
+        if (document.getElementById('rem').checked) crypto.subtle.exportKey('raw', key).then(function (r) { LS.set('key', b64(r)); });
+        showApp(d);
+      }, function (why) { err.textContent = why === 'net' ? 'Mot de passe refusé, et pas de réseau pour revérifier le fichier de données. Réessaie avec du réseau ou touche « Réparer l’app ».' : 'Mot de passe incorrect (fichier de données revérifié sur le réseau).'; });
   });
 }
 
