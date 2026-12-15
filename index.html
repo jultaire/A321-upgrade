@@ -72,6 +72,13 @@ h2.lab { font-family: var(--cond); font-size: 20px; letter-spacing: 0.06em; text
 .chk { display: flex; gap: 10px; align-items: flex-start; padding: 7px 2px; font-size: 16px; line-height: 1.3; border-bottom: 1px solid #e6eef8; }
 .chk input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
 .rout { white-space: pre-wrap; font: 500 16px/1.4 ui-monospace, Menlo, monospace; background: #f6f9fd; border: 1.5px solid #cddcee; border-radius: 12px; padding: 12px; }
+.jvt { border-collapse: collapse; width: 100%; font-size: 17px; }
+.jvt th, .jvt td { padding: 7px 6px; border-bottom: 1px solid #e6eef8; text-align: left; white-space: nowrap; }
+.jvt td:first-child { white-space: normal; font-size: 16px; line-height: 1.2; }
+.jvt th { font: 700 15px/1.2 var(--cond); text-transform: uppercase; color: var(--muted); }
+.jvt td + td { font: 700 19px/1.2 var(--cond); color: var(--navy); }
+.jvt td small { font: 500 13px var(--semi); color: var(--muted); }
+.jvt tr.k td { background: #eef5fd; }
 .verdict { border-radius: 12px; padding: 12px 14px; font-size: 18px; line-height: 1.35; margin: 10px 0; }
 mark.hit { background: #fde047; color: inherit; border-radius: 3px; padding: 0 2px; box-shadow: 0 0 0 2px #fde047; transition: background 1.2s, box-shadow 1.2s; }
 mark.hit.fade { background: transparent; box-shadow: none; }
@@ -227,7 +234,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '84302ce496';
+var ITER = 310000, VERSION = '7594886def';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -390,6 +397,7 @@ function renderRoute() {
   if (h[0] === 'play') return play();
   if (h[0] === 'mem') return memHub();
   if (h[0] === 'rapport') return rapport();
+  if (h[0] === 'jour') return jourView();
   home();
 }
 function ficheRow(code) {
@@ -503,6 +511,7 @@ function home() {
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#05080b,#1d5fa8)" href="#/sim"><b>Cockpit ECAM</b><span>Pilote : panneaux ELEC · EMER ELEC · HYD, E/WD et SD, CLR · STS · RCL, 4 scénarios</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)" href="#/mem"><b>Memory Items</b><span>Apprendre chaque [MEM] et les actions du commandant, puis réciter</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#065f46,#0b2a55)" href="#/rapport"><b>Rapport express</b><span>Dicter un Pilot Report ou un Safety Report · copier dans Icarus · aviser l’ALPA</span></a>';
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#1e3a8a,#7c3aed)" href="#/jour"><b>Jour de vol</b><span>Heure de réveil et de départ · trafic en direct · sommeil, sieste, décalage</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · séquence · rappel des fiches</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/fav"><b>Favoris</b><span>' + LS.get('fav', []).length + ' fiche(s) marquée(s) ★</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#64748b,#334155)" href="#/archive"><b>Archive</b><span>Command Course et ses quiz · toujours consultables</span></a>';
@@ -1017,6 +1026,145 @@ function rapport() {
   var sh = document.getElementById('rshare'); if (sh) sh.addEventListener('click', function () { navigator.share({ text: out() }).catch(function () {}); });
   document.getElementById('rclear').addEventListener('click', function () { if (!confirm('Effacer le brouillon ?')) return; LS.set('rpt', {}); rapport(); });
   out();
+}
+/* ---------- Jour de vol : réveil, trajet, sommeil, décalage ---------- */
+var JV_HOME = 'America/Toronto';
+var JV_TZ = [['America/Toronto', 'Montréal · Toronto · Québec'], ['America/Halifax', 'Halifax'], ['America/Vancouver', 'Vancouver · Calgary −1 h'], ['America/Edmonton', 'Calgary · Edmonton'],
+  ['Europe/London', 'Londres · Manchester · Glasgow'], ['Europe/Dublin', 'Dublin · Shannon'], ['Europe/Lisbon', 'Lisbonne · Porto · Faro'], ['Atlantic/Azores', 'Açores (Ponta Delgada)'],
+  ['Europe/Paris', 'Paris · Lyon · Nice · Marseille'], ['Europe/Brussels', 'Bruxelles'], ['Europe/Amsterdam', 'Amsterdam'], ['Europe/Madrid', 'Madrid · Barcelone'], ['Europe/Rome', 'Rome · Venise'],
+  ['Europe/Zagreb', 'Zagreb · Split · Dubrovnik'], ['Europe/Athens', 'Athènes'], ['America/Cancun', 'Cancún'], ['America/Bahia_Banderas', 'Puerto Vallarta'], ['America/Mexico_City', 'Mexico'],
+  ['America/Havana', 'Cuba'], ['America/Santo_Domingo', 'Punta Cana · Puerto Plata · Samaná'], ['America/Jamaica', 'Jamaïque'], ['America/Port-au-Prince', 'Haïti'],
+  ['America/Puerto_Rico', 'Porto Rico'], ['America/Guadeloupe', 'Guadeloupe'], ['America/Martinique', 'Martinique'], ['America/Costa_Rica', 'Costa Rica'], ['America/Panama', 'Panama'], ['America/Bogota', 'Colombie (Cartagena)']];
+var JV_SEG = [['avion', 'À l’avion avant le départ', 70], ['gate', 'Sécurité → porte', 10], ['secu', 'Passer la sécurité', 5], ['marche', 'Marche bus → sécurité', 5],
+  ['bus', 'Bus', 10], ['busv', 'Bus : variation (±)', 3], ['attente', 'Attente du bus', 5], ['route0', 'Route sans trafic', 25], ['route1', 'Route avec trafic', 50],
+  ['marge', 'Marge de sécurité', 0], ['prep', 'Préparation à la maison', 45]];
+function jvOff(tz, ms) {
+  var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+  return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - ms) / 60000;
+}
+function jvMs(tz, d, t) {
+  var a = d.split('-'), b = t.split(':'), g = Date.UTC(+a[0], +a[1] - 1, +a[2], +b[0], +b[1]);
+  var ms = g - jvOff(tz, g) * 60000; return g - jvOff(tz, ms) * 60000;
+}
+function jvLoc(tz, ms) { var d = new Date(ms + jvOff(tz, ms) * 60000); return { h: d.getUTCHours(), m: d.getUTCMinutes(), day: d.getUTCFullYear() * 400 + d.getUTCMonth() * 32 + d.getUTCDate(), wd: d.getUTCDay(), dd: d.getUTCDate() }; }
+function jvT(tz, ms, refDay) {
+  var l = jvLoc(tz, ms), s = (l.h < 10 ? '0' : '') + l.h + ':' + (l.m < 10 ? '0' : '') + l.m;
+  if (refDay != null && l.day !== refDay) s += ' <small>(' + ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][l.wd] + ' ' + l.dd + ')</small>';
+  return s;
+}
+function jvMin(s) { var m = String(s || '').trim().match(/^(\d{1,2})(?:[:h ](\d{1,2}))?$/); return m ? +m[1] * 60 + (+m[2] || 0) : NaN; }
+function jourView() {
+  var r = LS.get('jv', {});
+  JV_SEG.forEach(function (x) { if (r[x[0]] == null || r[x[0]] === '') r[x[0]] = x[2]; });
+  if (!r.date) { var t = new Date(Date.now() + jvOff(JV_HOME, Date.now()) * 60000); r.date = t.toISOString().slice(0, 10); }
+  r.dest = r.dest || 'Europe/Paris'; r.blk = r.blk || '7:30'; r.lay = r.lay == null ? 24 : r.lay; r.nb = r.nb || '23:00'; r.nw = r.nw || '07:00';
+  function inp(k, lab, type, ph, extra) { return '<div><label for="jv_' + k + '">' + lab + '</label><input id="jv_' + k + '" data-k="' + k + '" type="' + type + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (extra || '') + ' value="' + esc(r[k] == null ? '' : r[k]) + '"></div>'; }
+  $app.innerHTML = topbar('Jour de vol', { back: '#/' }) + '<div class="wrap">' +
+    '<div class="panel rf"><h3>Le vol</h3><div class="row2">' + inp('date', 'Date (départ)', 'date') + inp('std', 'STD (Montréal)', 'time') + '</div>' +
+    '<div class="row2">' + inp('blk', 'Durée bloc (h:mm)', 'text', '7:30', ' inputmode="numeric"') + '<div><label for="jv_dest">Destination (fuseau)</label><select id="jv_dest" data-k="dest">' +
+    JV_TZ.map(function (z) { return '<option value="' + z[0] + '"' + (r.dest === z[0] ? ' selected' : '') + '>' + esc(z[1]) + '</option>'; }).join('') + '</select></div></div>' +
+    '<div class="row2">' + inp('lay', 'Escale (heures)', 'number', '24', ' inputmode="numeric" min="0"') + '<div></div></div>' +
+    '<div class="row2">' + inp('nb', 'Coucher habituel', 'time') + inp('nw', 'Lever habituel', 'time') + '</div></div>' +
+    '<div class="panel" id="jvplan"></div>' +
+    '<div class="panel rf"><h3>Trafic en direct</h3><div class="row2">' + inp('home', 'Départ (domicile)', 'text', 'Adresse, reste sur cet appareil') + inp('park', 'Arrivée (stationnement employés)', 'text', 'Adresse ou nom du stationnement') + '</div>' +
+    '<div class="tools" style="margin:12px 0 4px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" id="jvgm" target="_blank" rel="noopener">Google Maps</a><a class="btn alt" id="jvwz" target="_blank" rel="noopener">Waze</a><a class="btn alt" id="jvam" target="_blank" rel="noopener">Plans (Apple)</a></div>' +
+    inp('live', 'Trajet lu dans l’app (minutes)', 'number', 'ex. 38', ' inputmode="numeric" min="0"') +
+    '<p style="font-size:15px;color:var(--muted);margin:8px 0 0">L’app ne peut pas lire le trafic elle-même : le bouton ouvre l’itinéraire, tu lis la durée et tu l’inscris ici. Le trafic affiché est celui de <b>maintenant</b> ; pour un départ plus tard, utilise « Partir à » dans Google Maps. Les adresses restent sur cet appareil.</p></div>' +
+    '<div class="panel" id="jvsleep"></div>' +
+    '<div class="panel rf"><h3>Mes temps (minutes)</h3><div class="row2">' + JV_SEG.map(function (x) { return inp(x[0], x[1], 'number', String(x[2]), ' inputmode="numeric" min="0"'); }).join('') + '</div>' +
+    '<p style="font-size:15px;color:var(--muted);margin:8px 0 0">Valeurs par défaut : celles que tu m’as données. « Préparation à la maison » (45) et « Marge » (0) sont à ajuster.</p>' +
+    '<button class="btn ko" id="jvreset" style="margin-top:12px">Remettre les temps par défaut</button></div></div>';
+  function n(k) { var v = +r[k]; return isFinite(v) ? v : 0; }
+  function links() {
+    var h = encodeURIComponent(r.home || ''), p = encodeURIComponent(r.park || '');
+    document.getElementById('jvgm').href = 'https://www.google.com/maps/dir/?api=1' + (r.home ? '&origin=' + h : '') + '&destination=' + p + '&travelmode=driving';
+    document.getElementById('jvwz').href = 'https://waze.com/ul?q=' + p + '&navigate=yes';
+    document.getElementById('jvam').href = 'https://maps.apple.com/?' + (r.home ? 'saddr=' + h + '&' : '') + 'daddr=' + p + '&dirflg=d';
+  }
+  function plan() {
+    var el = document.getElementById('jvplan'), sl = document.getElementById('jvsleep');
+    if (!r.std || !r.date) { el.innerHTML = '<h3>Plan</h3><p>Entre la date et l’heure de départ (STD).</p>'; sl.innerHTML = ''; return; }
+    var std = jvMs(JV_HOME, r.date, r.std), M = 60000, day0 = jvLoc(JV_HOME, std).day;
+    function col(route, busExtra) {
+      var t = {}; t.avion = std - n('avion') * M; t.secuOk = t.avion - n('gate') * M; t.secu = t.secuOk - n('secu') * M; t.busArr = t.secu - n('marche') * M;
+      t.bus = t.busArr - (n('bus') + busExtra) * M; t.park = t.bus - n('attente') * M; t.leave = t.park - route * M - n('marge') * M; t.wake = t.leave - n('prep') * M; return t;
+    }
+    var cols = [['Sans trafic', col(n('route0'), 0)], ['Trafic', col(n('route1'), n('busv'))]];
+    var live = r.live !== '' && r.live != null && isFinite(+r.live) && +r.live > 0;
+    if (live) cols.push(['Direct ' + (+r.live) + '′', col(+r.live, 0)]);
+    var rows = [['wake', 'Réveil / préparation'], ['leave', 'Départ de la maison'], ['park', 'Stationnement'], ['bus', 'Bus'], ['busArr', 'Descente du bus'], ['secu', 'Sécurité'], ['secuOk', 'Sécurité passée'], ['avion', 'À l’avion (−' + n('avion') + ')']];
+    var h = '<h3>Plan (heure de Montréal)</h3><div style="overflow-x:auto"><table class="jvt"><tr><th></th>' + cols.map(function (c) { return '<th>' + esc(c[0]) + '</th>'; }).join('') + '</tr>' +
+      rows.map(function (rw, i) { return '<tr' + (i < 2 ? ' class="k"' : '') + '><td>' + rw[1] + '</td>' + cols.map(function (c) { return '<td>' + jvT(JV_HOME, c[1][rw[0]], day0) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '<tr><td>Début FDP (−60)</td><td colspan="' + cols.length + '">' + jvT(JV_HOME, std - 60 * M, day0) + '</td></tr>' +
+      '<tr class="k"><td>STD</td><td colspan="' + cols.length + '">' + jvT(JV_HOME, std, day0) + '</td></tr></table></div>';
+    var tot0 = Math.round((std - cols[0][1].leave) / M), tot1 = Math.round((std - cols[1][1].leave) / M);
+    h += '<p style="font-size:16px;margin:10px 0 0">Départ de la maison à STD − ' + tot0 + ' min sans trafic, STD − ' + tot1 + ' min avec trafic. ' + 'Colonne Trafic : route ' + n('route1') + ' min et bus +' + n('busv') + ' min. ' + (live ? 'Colonne Direct : avec la durée que tu as lue.' : 'Sans durée en direct, prends la colonne <b>Trafic</b>.') + '</p>' +
+      '<p style="font-size:14px;color:var(--muted);margin:6px 0 0">FDP : « 60 minutes before ETD » si aucune autre tâche ne commence plus tôt (MAN EX 6.9.2).</p>' +
+      '<div class="qact" style="position:static;background:none;margin-top:10px"><button class="btn alt" id="jvcopy">Copier le plan</button></div>';
+    el.innerHTML = h;
+    var pick = live ? cols[2][1] : cols[1][1];
+    document.getElementById('jvcopy').onclick = function () {
+      var t = 'Vol ' + r.date + ' STD ' + r.std + '\n' + rows.map(function (rw) { return rw[1] + ' : ' + jvT(JV_HOME, pick[rw[0]], day0).replace(/<[^>]+>/g, ''); }).join('\n'), b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copié ✓'; setTimeout(function () { b.textContent = 'Copier le plan'; }, 1600); }).catch(function () {});
+    };
+    sl.innerHTML = sleep(std, pick, day0);
+  }
+  function sleep(std, t, day0) {
+    var M = 60000, H = 60 * M, blk = jvMin(r.blk), arr = isFinite(blk) ? std + blk * M : null, fdp = std - 60 * M, out = [];
+    var wl = jvLoc(JV_HOME, t.wake), fl = jvLoc(JV_HOME, fdp);
+    // MAN EX
+    var co = [];
+    if (fl.h >= 2 && fl.h < 7) co.push('<b>Early duty</b> : ton service commence entre 02:00 et 06:59 (MAN EX 6.9.2).');
+    var wocl = false;
+    if (arr) for (var k = -1; k <= 2; k++) {
+      var dd = new Date(Date.parse(r.date + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10), w0 = jvMs(JV_HOME, dd, '02:00'), w1 = jvMs(JV_HOME, dd, '06:00');
+      if (w0 < arr && w1 > fdp) { wocl = true; break; }
+    }
+    if (wocl) co.push('<b>Fenêtre du creux circadien (WOCL, 02:00–05:59 heure de Montréal)</b> touchée pendant ton FDP (MAN EX 6.9.2).');
+    co.push('Alcool : rien après <b>' + jvT(JV_HOME, fdp - 12 * H, day0) + '</b> (12 h avant le début du FDP ; MAN EX 6.9.4).');
+    if (arr && blk >= 180) co.push('Repos contrôlé au poste : 45 min max, en croisière, fini au moins 30 min avant le début prévu de la descente, un pilote à la fois, 15 min sans tâche au réveil, autorisé par le commandant (MAN EX 6.9.19).');
+    out.push('<h3>Sommeil, sieste, décalage</h3><div class="verdict" style="background:#eaf2fb">' + co.join('<br>') + '</div>');
+    // Sommeil avant le vol
+    var g = [], b8 = t.wake - 8 * H, bl = jvLoc(JV_HOME, b8), nb = jvMin(r.nb);
+    var morning = wl.h < 11;
+    if (morning) g.push('Réveil à <b>' + jvT(JV_HOME, t.wake, day0) + '</b> (colonne ' + (r.live ? 'En direct' : 'Trafic') + ') : coucher vers <b>' + jvT(JV_HOME, b8, day0) + '</b> pour 8 h de sommeil (besoin moyen 7 à 9 h).');
+    else g.push('Préparation à partir de <b>' + jvT(JV_HOME, t.wake, day0) + '</b> : départ dans la journée, garde ta nuit habituelle la veille (7 à 9 h de sommeil).');
+    var bm = bl.h * 60 + bl.m, early = morning && isFinite(nb) && ((nb - bm + 1440) % 1440) > 60 && ((nb - bm + 1440) % 1440) < 600;
+    if (early) g.push('C’est plus tôt que ton coucher habituel (' + esc(r.nb) + ') : déplace l’heure du coucher d’une heure ou deux par jour les jours précédents, plutôt que d’un coup.');
+    var lh = jvLoc(JV_HOME, t.leave).h, needNap = lh >= 15;
+    if (needNap) g.push('Départ en soirée ou vol de nuit : <b>sieste</b> l’après-midi (la mi-après-midi est un creux naturel), d’au moins 10 min, finie au plus tard vers <b>' + jvT(JV_HOME, Math.min(t.wake, t.leave - 20 * M), day0) + '</b> : compte environ 20 min de somnolence au réveil avant de prendre la route.');
+    if (wl.h < 6) g.push('Réveil très tôt : prévois une sieste à l’arrivée (mi-après-midi locale), et garde ~20 min de réveil avant toute tâche exigeante.');
+    out.push('<div style="font-size:17px;line-height:1.4"><p style="margin:10px 0 4px;font:700 17px var(--cond);text-transform:uppercase;color:var(--navy)">Avant le vol</p>' + g.map(function (x) { return '<p style="margin:4px 0">• ' + x + '</p>'; }).join('') + '</div>');
+    // Décalage
+    if (arr) {
+      var dz = (jvOff(r.dest, arr) - jvOff(JV_HOME, arr)) / 60, ad = Math.abs(dz), lay = +r.lay || 0, j = [];
+      j.push('Arrivée : <b>' + jvT(r.dest, arr) + '</b> heure locale (' + jvT(JV_HOME, arr, day0) + ' à Montréal). Décalage : <b>' + (dz > 0 ? '+' : dz < 0 ? '−' : '') + ad + ' h</b>.');
+      var nbm = jvMin(r.nb), nwm = jvMin(r.nw);
+      if (ad >= 1 && isFinite(nbm) && isFinite(nwm)) {
+        var base = jvMs(JV_HOME, r.date, r.nb), bw = base + ((nwm - nbm + 1440) % 1440) * M;
+        j.push('Ta nuit habituelle (' + esc(r.nb) + '–' + esc(r.nw) + ' à Montréal) tombe de <b>' + jvT(r.dest, base) + ' à ' + jvT(r.dest, bw) + '</b> heure locale.');
+      }
+      if (ad < 1) j.push('Pas de décalage horaire.');
+      else {
+        if (ad >= 4) {
+          if (lay <= 48) j.push('Escale courte et gros décalage : garde de préférence l’<b>heure de Montréal</b> pour dormir, ou fractionne : une partie pendant ta nuit de base, une partie pendant la nuit locale.');
+          else if (lay >= 72) j.push('Escale longue : vis plutôt à l’<b>heure locale</b>.');
+          else j.push('Escale intermédiaire : choisis heure de base ou heure locale selon ton expérience et ce que tu prévois faire.');
+        } else j.push('Décalage modéré : vivre à l’heure locale est en général simple.');
+        j.push(dz > 0 ? 'Vers l’est : la journée raccourcit, l’adaptation est plus difficile.' : 'Vers l’ouest : la journée s’allonge, l’adaptation est plus facile.');
+        j.push('Acclimatation : environ 1 h par 24 h, donc ~' + Math.ceil(ad) + ' jour(s). ' + (lay / 24 < ad ? 'Avec ' + lay + ' h d’escale, tu ne seras <b>pas acclimaté</b> : pour le MAN EX, l’heure de référence reste celle de Montréal (MAN EX 6.9.1–6.9.2).' : ''));
+      }
+      out.push('<div style="font-size:17px;line-height:1.4"><p style="margin:12px 0 4px;font:700 17px var(--cond);text-transform:uppercase;color:var(--navy)">Décalage horaire</p>' + j.map(function (x) { return '<p style="margin:4px 0">• ' + x + '</p>'; }).join('') + '</div>');
+    }
+    out.push('<p style="font-size:14px;color:var(--muted);margin:12px 0 0"><b>Sources.</b> Encadré bleu : MAN EX 6.9 (règles compagnie). Le reste est un <b>conseil général</b>, pas une règle Air Transat : sommeil, sieste et inertie d’après Transports Canada (TP 14572) ; stratégie d’escale d’après SKYbrary / OGHFA (jet lag). Seuils d’escale 48 h / 72 h : choix de l’app, indicatif.</p>');
+    return out.join('');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (el) {
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function () { r[el.getAttribute('data-k')] = el.value; LS.set('jv', r); links(); plan(); });
+  });
+  document.getElementById('jvreset').addEventListener('click', function () { JV_SEG.forEach(function (x) { r[x[0]] = x[2]; }); LS.set('jv', r); jourView(); });
+  links(); plan();
 }
 /* ---------- service worker ---------- */
 if ('serviceWorker' in navigator) {
