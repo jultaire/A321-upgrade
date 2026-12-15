@@ -239,7 +239,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'd81893a895';
+var ITER = 310000, VERSION = '1c42d3e5f1';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -1042,7 +1042,8 @@ var JV_TZ = [['America/Toronto', 'Montréal · Toronto · Québec'], ['America/H
   ['America/Puerto_Rico', 'Porto Rico'], ['America/Guadeloupe', 'Guadeloupe'], ['America/Martinique', 'Martinique'], ['America/Costa_Rica', 'Costa Rica'], ['America/Panama', 'Panama'], ['America/Bogota', 'Colombie (Cartagena)'], ['America/Sao_Paulo', 'Rio de Janeiro · São Paulo']];
 var JV_SEG = [['avion', 'À l’avion avant le départ', 70], ['gate', 'Sécurité → porte', 10], ['secu', 'Passer la sécurité', 5], ['marche', 'Marche bus → sécurité', 5],
   ['bus', 'Bus', 10], ['busv', 'Bus : variation (±)', 3], ['attente', 'Attente du bus', 5], ['route0', 'Route sans trafic', 25], ['route1', 'Route avec trafic', 50],
-  ['marge', 'Marge de sécurité', 0], ['prep', 'Préparation à la maison', 45]];
+  ['marge', 'Marge de sécurité', 0], ['prep', 'Préparation à la maison', 45], ['prepN', 'Préparation après la sieste', 30],
+  ['retWake', 'Retour : réveil avant STD', 195], ['retLeave', 'Retour : départ hôtel avant STD', 135]];
 function jvOff(tz, ms) {
   var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
     .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
@@ -1121,6 +1122,8 @@ function jourView() {
   r.dest = r.dest || 'Europe/Paris'; r.blk = r.blk || '7:30'; r.lay = r.lay == null ? 24 : r.lay; r.nb = r.nb || '23:00'; r.nw = r.nw || '07:00';
   r.kind = r.kind || 'vol'; if (r.simAv == null || r.simAv === '') r.simAv = 30; if (r.simR0 == null || r.simR0 === '') r.simR0 = 25; if (r.simR1 == null || r.simR1 === '') r.simR1 = 50; if (r.nap == null) r.nap = '';
   var P = LS.get('jvp', { txt: '', act: -1 }), PI = jvParse(P.txt);
+  var AP = PI.items[P.act], retLegs = AP && AP.kind === 'pair' && AP.ok ? AP.legs.map(function (g, k) { return g.from !== AP.legs[0].from ? k : -1; }).filter(function (k) { return k >= 0; }) : [];
+  if (r.kind === 'ret' && retLegs.indexOf(+r.retLeg) < 0) r.kind = 'vol';
   function inp(k, lab, type, ph, extra) { return '<div><label for="jv_' + k + '">' + lab + '</label><input id="jv_' + k + '" data-k="' + k + '" type="' + type + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (extra || '') + ' value="' + esc(r[k] == null ? '' : r[k]) + '"></div>'; }
   var M = 60000, H = 36e5;
   function itemHtml(x, i) {
@@ -1138,8 +1141,10 @@ function jourView() {
     '<pre class="rout" style="font-size:14px;margin:0 0 8px">IC20228 XPOF\n274 YUL 17DEC26 1710 GIG 18DEC26 0645\n275 GIG 22DEC26 0830 YUL 22DEC26 1830\n\nSIM 20DEC26 0800 1200</pre>' +
     '<div class="rf"><textarea id="jvtxt" style="min-height:160px;font:500 15px/1.4 ui-monospace,Menlo,monospace">' + esc(P.txt) + '</textarea></div>' +
     '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="jvsave">Enregistrer</button><button class="btn alt" id="jvpaste">Coller</button></div></details></div>' +
-    '<div class="tools" style="display:flex;gap:8px;margin:0 0 12px"><button style="flex:1;width:auto" class="chip' + (r.kind === 'vol' ? ' on' : '') + '" data-kind="vol">Vol</button><button style="flex:1;width:auto" class="chip' + (r.kind === 'sim' ? ' on' : '') + '" data-kind="sim">Simulateur / cours</button></div>' +
-    (r.kind === 'vol' ?
+    '<div class="tools" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button style="flex:1;width:auto" class="chip' + (r.kind === 'vol' ? ' on' : '') + '" data-kind="vol">' + (retLegs.length ? 'Aller' : 'Vol') + '</button>' + retLegs.map(function (k) { var g = AP.legs[k]; return '<button style="flex:1;width:auto" class="chip' + (r.kind === 'ret' && +r.retLeg === k ? ' on' : '') + '" data-ret="' + k + '">Retour ' + g.from + '–' + g.to + '</button>'; }).join('') + '<button style="flex:1;width:auto" class="chip' + (r.kind === 'sim' ? ' on' : '') + '" data-kind="sim">Simulateur / cours</button></div>' +
+    (r.kind === 'ret' ? '<div class="panel rf"><h3>Retour ' + AP.legs[+r.retLeg].from + '–' + AP.legs[+r.retLeg].to + '</h3><div class="row2">' + inp('retWake', 'Réveil avant STD (min)', 'number', '195', ' inputmode="numeric" min="0"') + inp('retLeave', 'Départ hôtel avant STD (min)', 'number', '135', ' inputmode="numeric" min="0"') + '</div>' +
+      '<p style="font-size:15px;color:var(--muted);margin:8px 0 0">Par défaut : réveil STD − 3 h 15, départ vers l’aéroport STD − 2 h 15 (avec tes 15 min de marge).</p></div>' :
+    r.kind === 'vol' ?
       '<div class="panel rf"><h3>Le vol</h3><div class="row2">' + inp('date', 'Date (départ)', 'date') + inp('std', 'STD (Montréal)', 'time') + '</div>' +
       '<div class="row2">' + inp('blk', 'Durée bloc (h:mm)', 'text', '7:30', ' inputmode="numeric"') + '<div><label for="jv_dest">Destination (fuseau)</label><select id="jv_dest" data-k="dest">' +
       JV_TZ.concat(JV_TZ.some(function (z) { return z[0] === r.dest; }) ? [] : [[r.dest, r.dest]]).map(function (z) { return '<option value="' + z[0] + '"' + (r.dest === z[0] ? ' selected' : '') + '>' + esc(z[1]) + '</option>'; }).join('') + '</select></div></div>' +
@@ -1150,17 +1155,18 @@ function jourView() {
       '<div class="row2">' + inp('simR0', 'Trajet sans trafic (min)', 'number', '25', ' inputmode="numeric" min="0"') + inp('simR1', 'Trajet avec trafic (min)', 'number', '50', ' inputmode="numeric" min="0"') + '</div>' +
       '<p style="font-size:15px;color:var(--muted);margin:8px 0 0">Trajet et « arriver avant » : valeurs à ajuster selon le lieu (centre de simulation, siège social).</p></div>') +
     '<div class="panel" id="jvplan"></div>' +
-    '<div class="panel rf"><h3>Trafic en direct</h3><div class="row2">' + inp('home', 'Départ (domicile)', 'text', 'Adresse, reste sur cet appareil') + inp(r.kind === 'sim' ? 'simPlace' : 'park', r.kind === 'sim' ? 'Arrivée (lieu du sim ou du cours)' : 'Arrivée (stationnement employés)', 'text', 'Adresse') + '</div>' +
+    (r.kind === 'ret' ? '' : '<div class="panel rf"><h3>Trafic en direct</h3><div class="row2">' + inp('home', 'Départ (domicile)', 'text', 'Adresse, reste sur cet appareil') + inp(r.kind === 'sim' ? 'simPlace' : 'park', r.kind === 'sim' ? 'Arrivée (lieu du sim ou du cours)' : 'Arrivée (stationnement employés)', 'text', 'Adresse') + '</div>' +
     '<div class="tools" style="margin:12px 0 4px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" id="jvgm" target="_blank" rel="noopener">Google Maps</a><a class="btn alt" id="jvwz" target="_blank" rel="noopener">Waze</a><a class="btn alt" id="jvam" target="_blank" rel="noopener">Plans (Apple)</a></div>' +
     inp('live', 'Trajet lu dans l’app (minutes)', 'number', 'ex. 38', ' inputmode="numeric" min="0"') +
-    '<p style="font-size:15px;color:var(--muted);margin:8px 0 0">L’app ne peut pas lire le trafic elle-même : le bouton ouvre l’itinéraire, tu lis la durée et tu l’inscris ici. Le trafic affiché est celui de <b>maintenant</b> ; pour un départ plus tard, utilise « Partir à » dans Google Maps. Les adresses restent sur cet appareil.</p></div>' +
+    '<p style="font-size:15px;color:var(--muted);margin:8px 0 0">L’app ne peut pas lire le trafic elle-même : le bouton ouvre l’itinéraire, tu lis la durée et tu l’inscris ici. Le trafic affiché est celui de <b>maintenant</b> ; pour un départ plus tard, utilise « Partir à » dans Google Maps. Les adresses restent sur cet appareil.</p></div>') +
     '<div class="panel" id="jvsleep"></div>' +
     '<div class="panel rf"><h3>Mes temps (minutes)</h3><div class="row2">' + JV_SEG.map(function (x) { return inp(x[0], x[1], 'number', String(x[2]), ' inputmode="numeric" min="0"'); }).join('') + '</div>' +
-    '<p style="font-size:15px;color:var(--muted);margin:8px 0 0">Valeurs par défaut : celles que tu m’as données. « Préparation à la maison » (45) et « Marge » (0) sont à ajuster.</p>' +
+    '<p style="font-size:15px;color:var(--muted);margin:8px 0 0">Valeurs par défaut : celles que tu m’as données. « Préparation à la maison » (45) et « Marge » (0) sont à ajuster ; préparation après la sieste 30, retour −3 h 15 / −2 h 15 : tes valeurs.</p>' +
     '<button class="btn ko" id="jvreset" style="margin-top:12px">Remettre les temps par défaut</button></div></div>';
   function n(k) { var v = +r[k]; return isFinite(v) ? v : 0; }
   var live = function () { return r.live !== '' && r.live != null && isFinite(+r.live) && +r.live > 0; };
   function links() {
+    if (!document.getElementById('jvgm')) return;
     var h = encodeURIComponent(r.home || ''), dst = r.kind === 'sim' ? r.simPlace : r.park, p = encodeURIComponent(dst || '');
     document.getElementById('jvgm').href = 'https://www.google.com/maps/dir/?api=1' + (r.home ? '&origin=' + h : '') + '&destination=' + p + '&travelmode=driving';
     document.getElementById('jvwz').href = 'https://waze.com/ul?q=' + p + '&navigate=yes';
@@ -1175,23 +1181,24 @@ function jourView() {
     b.onclick = function () { var t = lines(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copié ✓'; setTimeout(function () { b.textContent = 'Copier le plan'; }, 1600); }).catch(function () {}); };
   }
   function napAuto(std, arr) {
-    var eu = /^(Europe|Atlantic)\//.test(r.dest), wocl = arr && woclHit(std - H, arr), late = jvLoc(JV_HOME, std).h >= 15;
-    return { min: eu || (wocl && late) ? 180 : 0, why: eu ? 'traversée vers l’Europe' : wocl && late ? 'vol de nuit à travers la WOCL' : '' };
+    var eu = /^(Europe|Atlantic)\//.test(r.dest), sa = /^America\/(Sao_Paulo|Argentina|Montevideo|Santiago)/.test(r.dest), wocl = arr && woclHit(std - H, arr), late = jvLoc(JV_HOME, std).h >= 15;
+    return { min: eu || sa || (wocl && late) ? 180 : 0, why: eu ? 'traversée vers l’Europe' : sa ? 'vol de nuit vers l’Amérique du Sud' : wocl && late ? 'vol de nuit à travers la WOCL' : '' };
   }
-  function woclHit(a, b) {
-    var d0 = jvLoc(JV_HOME, a), base = Date.UTC(Math.floor(d0.day / 400), Math.floor((d0.day % 400) / 32), d0.day % 32);
-    for (var k = -1; k <= 2; k++) { var dd = new Date(base + k * 864e5).toISOString().slice(0, 10); if (jvMs(JV_HOME, dd, '02:00') < b && jvMs(JV_HOME, dd, '06:00') > a) return true; }
+  function woclHit(a, b, tz) {
+    tz = tz || JV_HOME; var d0 = jvLoc(tz, a), base = Date.UTC(Math.floor(d0.day / 400), Math.floor((d0.day % 400) / 32), d0.day % 32);
+    for (var k = -1; k <= 2; k++) { var dd = new Date(base + k * 864e5).toISOString().slice(0, 10); if (jvMs(tz, dd, '02:00') < b && jvMs(tz, dd, '06:00') > a) return true; }
     return false;
   }
   function plan() {
     var el = document.getElementById('jvplan'), sl = document.getElementById('jvsleep');
     if (r.kind === 'sim') return simPlan(el, sl);
+    if (r.kind === 'ret') return retPlan(el, sl);
     if (!r.std || !r.date) { el.innerHTML = '<h3>Plan</h3><p>Choisis une rotation ou entre la date et l’heure de départ (STD).</p>'; sl.innerHTML = ''; return; }
     var std = jvMs(JV_HOME, r.date, r.std), day0 = jvLoc(JV_HOME, std).day, blk = jvMin(r.blk), arr = isFinite(blk) ? std + blk * M : null;
     var na = napAuto(std, arr), nap = r.nap !== '' && r.nap != null && isFinite(+r.nap) ? +r.nap : na.min;
     function col(route, busExtra) {
       var t = {}; t.avion = std - n('avion') * M; t.secuOk = t.avion - n('gate') * M; t.secu = t.secuOk - n('secu') * M; t.busArr = t.secu - n('marche') * M;
-      t.bus = t.busArr - (n('bus') + busExtra) * M; t.park = t.bus - n('attente') * M; t.leave = t.park - route * M - n('marge') * M; t.wake = t.leave - n('prep') * M;
+      t.bus = t.busArr - (n('bus') + busExtra) * M; t.park = t.bus - n('attente') * M; t.leave = t.park - route * M - n('marge') * M; t.wake = t.leave - (nap ? n('prepN') : n('prep')) * M;
       t.bed = t.wake - 8 * H; if (nap) t.nap = [t.wake - nap * M, t.wake]; return t;
     }
     var cols = [['Sans trafic', col(n('route0'), 0)], ['Trafic', col(n('route1'), n('busv'))]];
@@ -1199,18 +1206,41 @@ function jourView() {
     var pick = live() ? cols[2][1] : cols[1][1], morning = jvLoc(JV_HOME, pick.wake).h < 11, P0 = PI.items[P.act], turn = P0 && P0.kind === 'pair' && P0.turn;
     var rows = [];
     if (morning || turn) rows.push(['bed', 'Coucher la veille (8 h)', 1]);
-    rows.push(['wake', morning ? 'Réveil' : 'Début de la préparation', 1]);
+    rows.push(['wake', nap ? 'Lever de sieste' : morning ? 'Réveil' : 'Début de la préparation', 1]);
     if (nap) rows.splice(rows.length - 1, 0, ['nap', 'Sieste (' + Math.round(nap / 6) / 10 + ' h)', 1]);
     rows = rows.concat([['leave', 'Départ de la maison', 1], ['park', 'Stationnement'], ['bus', 'Bus'], ['busArr', 'Descente du bus'], ['secu', 'Sécurité'], ['secuOk', 'Sécurité passée'], ['avion', 'À l’avion (−' + n('avion') + ')']]);
     var tot0 = Math.round((std - cols[0][1].leave) / M), tot1 = Math.round((std - cols[1][1].leave) / M);
     el.innerHTML = '<h3>Plan (heure de Montréal)</h3>' + table(cols, rows, day0,
       '<tr><td>Début FDP (−60)</td><td colspan="' + cols.length + '">' + jvT(JV_HOME, std - 60 * M, day0) + '</td></tr><tr class="k"><td>STD</td><td colspan="' + cols.length + '">' + jvT(JV_HOME, std, day0) + '</td></tr>') +
       '<p style="font-size:16px;margin:10px 0 0">Départ de la maison à STD − ' + tot0 + ' min sans trafic, STD − ' + tot1 + ' min avec trafic. Colonne Trafic : route ' + n('route1') + ' min et bus +' + n('busv') + ' min. ' + (live() ? 'Colonne Direct : avec la durée que tu as lue.' : 'Sans durée en direct, prends la colonne <b>Trafic</b>.') + '</p>' +
-      (nap ? '<p style="font-size:16px;margin:6px 0 0">Sieste de ' + nap + ' min ' + (r.nap === '' && na.why ? '(par défaut : ' + na.why + ')' : '(valeur choisie)') + ', finie au début de la préparation.</p>' : '') +
+      (nap ? '<p style="font-size:16px;margin:6px 0 0">Sieste de ' + nap + ' min ' + (r.nap === '' && na.why ? '(par défaut : ' + na.why + ')' : '(valeur choisie)') + ', puis ' + n('prepN') + ' min de préparation avant le départ.</p>' : '') +
       '<p style="font-size:14px;color:var(--muted);margin:6px 0 0">FDP : « 60 minutes before ETD » si aucune autre tâche ne commence plus tôt (MAN EX 6.9.2).</p>' +
       '<div class="qact" style="position:static;background:none;margin-top:10px"><button class="btn alt" id="jvcopy">Copier le plan</button></div>';
     copyBtn(function () { return 'Vol ' + r.date + ' STD ' + r.std + '\n' + rows.map(function (rw) { var v = pick[rw[0]]; return rw[1] + ' : ' + (Array.isArray(v) ? jvT(JV_HOME, v[0], day0) + '–' + jvT(JV_HOME, v[1], day0) : jvT(JV_HOME, v, day0)).replace(/<[^>]+>/g, ''); }).join('\n'); });
     sl.innerHTML = sleep(std, arr, pick, day0, nap, turn);
+  }
+  function retPlan(el, sl) {
+    var g = AP.legs[+r.retLeg], tz = g.tzf, std = g.dms, arr = g.ams, fdp = std - 60 * M, city = g.from;
+    var t = { bed: std - n('retWake') * M - 8 * H, wake: std - n('retWake') * M, leave: std - n('retLeave') * M, fdp: fdp, std: std, arr: arr };
+    var first = AP.legs[0], prevArr = AP.legs[+r.retLeg - 1] ? AP.legs[+r.retLeg - 1].ams : first.ams, lay = (std - prevArr) / H;
+    var dz = Math.abs(jvOff(tz, std) - jvOff(JV_HOME, std)) / 60, accl = lay / 24 >= dz, ref = accl ? tz : JV_HOME, refName = accl ? 'heure locale (' + city + ')' : 'heure de Montréal';
+    var dl = jvLoc(tz, std).day, dh = jvLoc(JV_HOME, std).day;
+    var rows = [['bed', 'Coucher (8 h)', 1], ['wake', 'Réveil (−' + n('retWake') + ')', 1], ['leave', 'Départ vers l’aéroport (−' + n('retLeave') + ')', 1], ['fdp', 'Début FDP (−60)'], ['std', 'STD ' + g.fn, 1], ['arr', 'Arrivée ' + g.to]];
+    el.innerHTML = '<h3>Plan du retour</h3><div style="overflow-x:auto"><table class="jvt"><tr><th></th><th>Local ' + esc(city) + '</th><th>Montréal</th></tr>' +
+      rows.map(function (rw) { return '<tr' + (rw[2] ? ' class="k"' : '') + '><td>' + rw[1] + '</td><td>' + (rw[0] === 'arr' ? jvT(g.tzt, t.arr, dl) : jvT(tz, t[rw[0]], dl)) + '</td><td>' + jvT(JV_HOME, t[rw[0]], dh) + '</td></tr>'; }).join('') + '</table></div>' +
+      '<p style="font-size:16px;margin:10px 0 0">Escale de ' + Math.round(lay) + ' h, décalage ' + dz + ' h : ' + (dz < 1 ? 'pas de décalage.' : accl ? 'tu devrais être acclimaté à l’heure locale.' : 'tu n’es <b>pas acclimaté</b> ; pour le MAN EX, la référence reste l’heure de Montréal (6.9.1–6.9.2).') + '</p>' +
+      '<div class="qact" style="position:static;background:none;margin-top:10px"><button class="btn alt" id="jvcopy">Copier le plan</button></div>';
+    copyBtn(function () { return 'Retour ' + g.fn + ' ' + g.from + '–' + g.to + '\n' + rows.map(function (rw) { return rw[1] + ' : ' + (rw[0] === 'arr' ? jvT(g.tzt, t.arr, dl) : jvT(tz, t[rw[0]], dl)).replace(/<[^>]+>/g, '') + ' local / ' + jvT(JV_HOME, t[rw[0]], dh).replace(/<[^>]+>/g, '') + ' Montréal'; }).join('\n'); });
+    var co = [], fl = jvLoc(ref, fdp);
+    if (fl.h >= 2 && fl.h < 7) co.push('<b>Early duty</b> : ton service commence entre 02:00 et 06:59 ' + refName + ' (MAN EX 6.9.2).');
+    if (woclHit(fdp, arr, ref)) co.push('<b>WOCL (02:00–05:59 ' + refName + ')</b> touchée pendant ton FDP (MAN EX 6.9.2).');
+    co.push('Alcool : rien après <b>' + jvT(tz, fdp - 12 * H, dl).replace(/<\/?small>/g, '') + '</b> heure locale (12 h avant le début du FDP ; MAN EX 6.9.4).');
+    var gg = ['Coucher vers <b>' + jvT(tz, t.bed, dl) + '</b> heure locale (' + jvT(JV_HOME, t.bed, dh) + ' à Montréal) pour 8 h de sommeil avant le réveil à ' + jvT(tz, t.wake, dl) + '.'];
+    var bh = jvLoc(JV_HOME, t.bed).h;
+    if (dz >= 3 && !accl && bh >= 11 && bh < 20) gg.push('Si tu es resté à l’heure de Montréal, ce coucher tombe à ' + jvT(JV_HOME, t.bed, dh).replace(/<\/?small>/g, '') + ' pour ton corps : difficile de t’endormir, et le vol se fera pendant ta nuit de base. Garde le coucher visé comme repère, ajoute du sommeil plus tôt dans la journée (sieste) et planifie le repos contrôlé en croisière.');
+    if (dz >= 3 && !accl && (bh >= 20 || bh < 3)) gg.push('Ce coucher tombe dans ta soirée de Montréal : si tu es resté à l’heure de base, c’est un bon moment pour dormir.');
+    sl.innerHTML = '<h3>Sommeil avant le retour</h3><div class="verdict" style="background:#eaf2fb">' + co.join('<br>') + '</div><div style="font-size:17px;line-height:1.4">' + gg.map(function (x) { return '<p style="margin:4px 0">• ' + x + '</p>'; }).join('') + '</div>' +
+      '<p style="font-size:14px;color:var(--muted);margin:12px 0 0"><b>Sources.</b> Encadré bleu : MAN EX 6.9. Réveil −3 h 15 et départ −2 h 15 : tes valeurs. Sommeil fractionné et heure de base : conseil général (SKYbrary / OGHFA, Transports Canada TP 14572), pas une règle Air Transat.</p>';
   }
   function simPlan(el, sl) {
     if (!r.simt || !r.date) { el.innerHTML = '<h3>Plan</h3><p>Entre la date et l’heure de début.</p>'; sl.innerHTML = ''; return; }
@@ -1244,7 +1274,7 @@ function jourView() {
     if ((morning || turn) && isFinite(nb) && d > 60 && d < 600) g.push('C’est plus tôt que ton coucher habituel (' + esc(r.nb) + ') : déplace l’heure du coucher d’une heure ou deux par jour les jours précédents, plutôt que d’un coup.');
     if (nap) {
       var ns = jvLoc(JV_HOME, t.nap[0]);
-      g.push('<b>Sieste de ' + nap + ' min</b> : de ' + jvT(JV_HOME, t.nap[0], day0) + ' à ' + jvT(JV_HOME, t.nap[1], day0) + '. Les ~20 min de somnolence au réveil passent pendant ta préparation ; après une longue sieste, le réveil peut être plus lourd.');
+      g.push('<b>Sieste de ' + nap + ' min</b> : de ' + jvT(JV_HOME, t.nap[0], day0) + ' à ' + jvT(JV_HOME, t.nap[1], day0) + '. Les ~20 min de somnolence au réveil passent pendant les ' + n('prepN') + ' min de préparation ; après une longue sieste, le réveil peut être plus lourd.');
       if (ns.h < 12) g.push('Elle commence en fin de matinée, quand il est plus dur de s’endormir : lève-toi plus tard ce matin-là (couche-toi plus tard la veille) pour avoir sommeil au moment de la sieste.');
     } else if (jvLoc(JV_HOME, t.leave).h >= 15) g.push('Départ en fin de journée : une sieste l’après-midi aide (au moins 10 min ; la mi-après-midi est un creux naturel).');
     if (wl.h < 6) g.push('Réveil très tôt : prévois une sieste à l’arrivée (mi-après-midi locale), et garde ~20 min de réveil avant toute tâche exigeante.');
@@ -1283,6 +1313,7 @@ function jourView() {
   document.getElementById('jvlist').addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) activate(+b.getAttribute('data-i')); });
   document.getElementById('jvsave').addEventListener('click', function () { P.txt = document.getElementById('jvtxt').value; P.act = -1; LS.set('jvp', P); jourView(); });
   document.getElementById('jvpaste').addEventListener('click', function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { document.getElementById('jvtxt').value = t; }).catch(function () {}); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ret]'), function (b) { b.addEventListener('click', function () { r.kind = 'ret'; r.retLeg = +b.getAttribute('data-ret'); LS.set('jv', r); jourView(); }); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-kind]'), function (b) { b.addEventListener('click', function () { r.kind = b.getAttribute('data-kind'); LS.set('jv', r); jourView(); }); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (el) {
     el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function () { r[el.getAttribute('data-k')] = el.value; LS.set('jv', r); links(); plan(); });
