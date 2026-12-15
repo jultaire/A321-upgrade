@@ -82,7 +82,7 @@ h2.lab { font-family: var(--cond); font-size: 20px; letter-spacing: 0.06em; text
 .jvi { display: block; width: 100%; text-align: left; background: #f6f9fd; border: 2px solid #cddcee; border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; color: var(--ink); font: 500 16px/1.35 var(--semi); }
 .jvi.on { border-color: var(--navy); background: #e3eefb; box-shadow: inset 4px 0 0 var(--navy); }
 .jvi b { display: block; font: 700 19px/1.2 var(--cond); color: var(--navy); text-transform: uppercase; } .jvi b small { font: 600 14px var(--semi); color: var(--muted); text-transform: none; }
-.jvi span { display: block; } .jvi .lg { font-size: 15px; color: var(--ink); } .jvi .lg small { color: var(--muted); }
+.jvi span { display: block; } .jvi .jvb { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .jvi .jvb .chip { font-size: 16px; } .jvi .lg { font-size: 15px; color: var(--ink); } .jvi .lg small { color: var(--muted); }
 .jvimp summary { font: 700 17px var(--cond); text-transform: uppercase; color: var(--navy); cursor: pointer; margin-top: 10px; }
 .verdict { border-radius: 12px; padding: 12px 14px; font-size: 18px; line-height: 1.35; margin: 10px 0; }
 mark.hit { background: #fde047; color: inherit; border-radius: 3px; padding: 0 2px; box-shadow: 0 0 0 2px #fde047; transition: background 1.2s, box-shadow 1.2s; }
@@ -239,7 +239,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '1c42d3e5f1';
+var ITER = 310000, VERSION = 'cad700f924';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -1121,7 +1121,17 @@ function jourView() {
   if (!r.date) { var t0 = new Date(Date.now() + jvOff(JV_HOME, Date.now()) * 60000); r.date = t0.toISOString().slice(0, 10); }
   r.dest = r.dest || 'Europe/Paris'; r.blk = r.blk || '7:30'; r.lay = r.lay == null ? 24 : r.lay; r.nb = r.nb || '23:00'; r.nw = r.nw || '07:00';
   r.kind = r.kind || 'vol'; if (r.simAv == null || r.simAv === '') r.simAv = 30; if (r.simR0 == null || r.simR0 === '') r.simR0 = 25; if (r.simR1 == null || r.simR1 === '') r.simR1 = 50; if (r.nap == null) r.nap = '';
-  var P = LS.get('jvp', { txt: '', act: -1 }), PI = jvParse(P.txt);
+  var P = LS.get('jvp', { txt: '', act: -1 });
+  if (!P.txt && D.roster) { P.txt = D.roster; P.act = -1; LS.set('jvp', P); }
+  var PI = jvParse(P.txt);
+  if ((P.act == null || P.act < 0 || !PI.items[P.act]) && PI.items.length) {
+    var nx = PI.items.findIndex(function (x) { return x.kind === 'pair' && x.ok && x.legs[x.legs.length - 1].ams > Date.now(); });
+    if (nx >= 0) { P.act = nx; LS.set('jvp', P); var x0 = PI.items[nx], a0 = x0.legs[0], b0 = x0.legs[1], z0 = x0.legs[x0.legs.length - 1], l0 = jvLoc(JV_HOME, a0.dms);
+      r.kind = 'vol'; r.date = new Date(a0.dms + jvOff(JV_HOME, a0.dms) * 60000).toISOString().slice(0, 10); r.std = (l0.h < 10 ? '0' : '') + l0.h + ':' + (l0.m < 10 ? '0' : '') + l0.m;
+      r.blk = jvBlk(a0.ams - a0.dms); r.dest = a0.tzt; r.lay = b0 ? Math.round((b0.dms - a0.ams) / 36e5) : 0; r.nap = '';
+      r.ret = x0.legs.length > 1 ? z0.fn + ' ' + z0.from + ' ' + jvT(z0.tzf, z0.dms, -1).replace(/<\/?small>/g, '') + ' → ' + z0.to + ' ' + jvT(z0.tzt, z0.ams, -1).replace(/<\/?small>/g, '') + ' (heure locale)' : '';
+      LS.set('jv', r); }
+  }
   var AP = PI.items[P.act], retLegs = AP && AP.kind === 'pair' && AP.ok ? AP.legs.map(function (g, k) { return g.from !== AP.legs[0].from ? k : -1; }).filter(function (k) { return k >= 0; }) : [];
   if (r.kind === 'ret' && retLegs.indexOf(+r.retLeg) < 0) r.kind = 'vol';
   function inp(k, lab, type, ph, extra) { return '<div><label for="jv_' + k + '">' + lab + '</label><input id="jv_' + k + '" data-k="' + k + '" type="' + type + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (extra || '') + ' value="' + esc(r[k] == null ? '' : r[k]) + '"></div>'; }
@@ -1130,8 +1140,10 @@ function jourView() {
     var on = P.act === i, dl = function (ms, tz) { return jvT(tz, ms, -1).replace(/<\/?small>/g, ''); };
     if (x.kind === 'sim') return '<button class="jvi' + (on ? ' on' : '') + '" data-i="' + i + '"><b>' + esc(x.label) + '</b><span>' + jvT(JV_HOME, x.ms, -1) + (x.t2 ? ' – ' + x.t2 : '') + '</span></button>';
     var a = x.legs[0], z = x.legs[x.legs.length - 1], route = x.legs.map(function (g) { return g.from; }).concat([z.to]).join('–');
-    return '<button class="jvi' + (on ? ' on' : '') + '" data-i="' + i + '"><b>' + esc(x.id) + (x.turn ? ' · TURN' : '') + (x.note ? ' <small>' + esc(x.note) + '</small>' : '') + '</b><span>' + esc(route) + '</span>' +
-      (x.ok ? x.legs.map(function (g) { return '<span class="lg">' + esc(g.fn) + ' ' + g.from + ' ' + dl(g.dms, g.tzf) + ' → ' + g.to + ' ' + dl(g.ams, g.tzt) + ' <small>(' + jvBlk(g.ams - g.dms) + ')</small></span>'; }).join('') : '<span class="lg" style="color:#b45309">Données incomplètes</span>') + '</button>';
+    var rl = x.ok ? x.legs.map(function (g, k) { return g.from !== a.from ? k : -1; }).filter(function (k) { return k >= 0; }) : [];
+    return '<div class="jvi' + (on ? ' on' : '') + '"><b>' + esc(x.id) + (x.turn ? ' · TURN' : '') + (x.note ? ' <small>' + esc(x.note) + '</small>' : '') + '</b><span>' + esc(route) + '</span>' +
+      (x.ok ? x.legs.map(function (g) { return '<span class="lg">' + esc(g.fn) + ' ' + g.from + ' ' + dl(g.dms, g.tzf) + ' → ' + g.to + ' ' + dl(g.ams, g.tzt) + ' <small>(' + jvBlk(g.ams - g.dms) + ')</small></span>'; }).join('') : '<span class="lg" style="color:#b45309">Données incomplètes</span>') +
+      '<span class="jvb"><button class="chip' + (on && r.kind === 'vol' ? ' on' : '') + '" data-i="' + i + '">Aller ' + a.from + '–' + a.to + '</button>' + rl.map(function (k) { var g = x.legs[k]; return '<button class="chip' + (on && r.kind === 'ret' && +r.retLeg === k ? ' on' : '') + '" data-i="' + i + '" data-rk="' + k + '">Retour ' + g.from + '–' + g.to + '</button>'; }).join('') + '</span></div>';
   }
   $app.innerHTML = topbar('Jour de vol', { back: '#/' }) + '<div class="wrap">' +
     '<div class="panel"><h3>Mes rotations</h3><div id="jvlist">' + (PI.items.length ? PI.items.map(itemHtml).join('') : '<p style="margin:0">Aucune rotation. Touche « Importer / modifier ».</p>') + '</div>' +
@@ -1141,7 +1153,7 @@ function jourView() {
     '<pre class="rout" style="font-size:14px;margin:0 0 8px">IC20228 XPOF\n274 YUL 17DEC26 1710 GIG 18DEC26 0645\n275 GIG 22DEC26 0830 YUL 22DEC26 1830\n\nSIM 20DEC26 0800 1200</pre>' +
     '<div class="rf"><textarea id="jvtxt" style="min-height:160px;font:500 15px/1.4 ui-monospace,Menlo,monospace">' + esc(P.txt) + '</textarea></div>' +
     '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="jvsave">Enregistrer</button><button class="btn alt" id="jvpaste">Coller</button></div></details></div>' +
-    '<div class="tools" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button style="flex:1;width:auto" class="chip' + (r.kind === 'vol' ? ' on' : '') + '" data-kind="vol">' + (retLegs.length ? 'Aller' : 'Vol') + '</button>' + retLegs.map(function (k) { var g = AP.legs[k]; return '<button style="flex:1;width:auto" class="chip' + (r.kind === 'ret' && +r.retLeg === k ? ' on' : '') + '" data-ret="' + k + '">Retour ' + g.from + '–' + g.to + '</button>'; }).join('') + '<button style="flex:1;width:auto" class="chip' + (r.kind === 'sim' ? ' on' : '') + '" data-kind="sim">Simulateur / cours</button></div>' +
+    '<div style="display:flex;gap:8px;margin:0 0 12px"><button style="flex:1" class="chip' + (r.kind !== 'sim' ? ' on' : '') + '" data-kind="vol">Vol</button>' + '<button style="flex:1" class="chip' + (r.kind === 'sim' ? ' on' : '') + '" data-kind="sim">Simulateur / cours</button></div>' +
     (r.kind === 'ret' ? '<div class="panel rf"><h3>Retour ' + AP.legs[+r.retLeg].from + '–' + AP.legs[+r.retLeg].to + '</h3><div class="row2">' + inp('retWake', 'Réveil avant STD (min)', 'number', '195', ' inputmode="numeric" min="0"') + inp('retLeave', 'Départ hôtel avant STD (min)', 'number', '135', ' inputmode="numeric" min="0"') + '</div>' +
       '<p style="font-size:15px;color:var(--muted);margin:8px 0 0">Par défaut : réveil STD − 3 h 15, départ vers l’aéroport STD − 2 h 15 (avec tes 15 min de marge).</p></div>' :
     r.kind === 'vol' ?
@@ -1299,7 +1311,7 @@ function jourView() {
     out.push('<p style="font-size:14px;color:var(--muted);margin:12px 0 0"><b>Sources.</b> Encadré bleu : MAN EX 6.9 (règles compagnie). Sieste de 3 h avant une traversée : ton défaut. Le reste est un <b>conseil général</b>, pas une règle Air Transat : sommeil, sieste et inertie d’après Transports Canada (TP 14572) ; stratégie d’escale d’après SKYbrary / OGHFA (jet lag). Seuils d’escale 48 h / 72 h : choix de l’app, indicatif.</p>');
     return out.join('');
   }
-  function activate(i) {
+  function activate(i, quiet) {
     var x = PI.items[i]; if (!x) return; P.act = i; LS.set('jvp', P);
     if (x.kind === 'sim') { r.kind = 'sim'; r.date = x.d; r.simt = x.t; r.ret = ''; }
     else if (x.ok) {
@@ -1308,9 +1320,14 @@ function jourView() {
       r.blk = jvBlk(a.ams - a.dms); r.dest = a.tzt; r.lay = b ? Math.round((b.dms - a.ams) / H) : 0; r.nap = '';
       r.ret = x.legs.length > 1 ? z.fn + ' ' + z.from + ' ' + jvT(z.tzf, z.dms, -1).replace(/<\/?small>/g, '') + ' → ' + z.to + ' ' + jvT(z.tzt, z.ams, -1).replace(/<\/?small>/g, '') + ' (heure locale)' : '';
     }
-    LS.set('jv', r); jourView(); window.scrollTo(0, 0);
+    LS.set('jv', r); if (!quiet) { jourView(); window.scrollTo(0, 0); }
   }
-  document.getElementById('jvlist').addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) activate(+b.getAttribute('data-i')); });
+  document.getElementById('jvlist').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-i]'); if (!b) return;
+    var rk = b.getAttribute('data-rk');
+    if (rk != null) { activate(+b.getAttribute('data-i'), true); r.kind = 'ret'; r.retLeg = +rk; LS.set('jv', r); jourView(); window.scrollTo(0, 0); }
+    else activate(+b.getAttribute('data-i'));
+  });
   document.getElementById('jvsave').addEventListener('click', function () { P.txt = document.getElementById('jvtxt').value; P.act = -1; LS.set('jvp', P); jourView(); });
   document.getElementById('jvpaste').addEventListener('click', function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { document.getElementById('jvtxt').value = t; }).catch(function () {}); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-ret]'), function (b) { b.addEventListener('click', function () { r.kind = 'ret'; r.retLeg = +b.getAttribute('data-ret'); LS.set('jv', r); jourView(); }); });
