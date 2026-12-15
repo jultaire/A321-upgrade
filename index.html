@@ -239,7 +239,7 @@ html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { 
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'cad700f924';
+var ITER = 310000, VERSION = '8f51eb4509';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -1120,6 +1120,7 @@ function jourView() {
   JV_SEG.forEach(function (x) { if (r[x[0]] == null || r[x[0]] === '') r[x[0]] = x[2]; });
   if (!r.date) { var t0 = new Date(Date.now() + jvOff(JV_HOME, Date.now()) * 60000); r.date = t0.toISOString().slice(0, 10); }
   r.dest = r.dest || 'Europe/Paris'; r.blk = r.blk || '7:30'; r.lay = r.lay == null ? 24 : r.lay; r.nb = r.nb || '23:00'; r.nw = r.nw || '07:00';
+  if (!r.park && D.jvpark) r.park = D.jvpark;
   r.kind = r.kind || 'vol'; if (r.simAv == null || r.simAv === '') r.simAv = 30; if (r.simR0 == null || r.simR0 === '') r.simR0 = 25; if (r.simR1 == null || r.simR1 === '') r.simR1 = 50; if (r.nap == null) r.nap = '';
   var P = LS.get('jvp', { txt: '', act: -1 });
   if (!P.txt && D.roster) { P.txt = D.roster; P.act = -1; LS.set('jvp', P); }
@@ -1169,6 +1170,7 @@ function jourView() {
     '<div class="panel" id="jvplan"></div>' +
     (r.kind === 'ret' ? '' : '<div class="panel rf"><h3>Trafic en direct</h3><div class="row2">' + inp('home', 'Départ (domicile)', 'text', 'Adresse, reste sur cet appareil') + inp(r.kind === 'sim' ? 'simPlace' : 'park', r.kind === 'sim' ? 'Arrivée (lieu du sim ou du cours)' : 'Arrivée (stationnement employés)', 'text', 'Adresse') + '</div>' +
     '<div class="tools" style="margin:12px 0 4px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" id="jvgm" target="_blank" rel="noopener">Google Maps</a><a class="btn alt" id="jvwz" target="_blank" rel="noopener">Waze</a><a class="btn alt" id="jvam" target="_blank" rel="noopener">Plans (Apple)</a></div>' +
+    '<p id="jvurlhint" style="font-size:15px;margin:4px 0 8px">Destination = lien Google Maps : le bouton ouvre le stationnement ; touche <b>Itinéraire</b> pour voir le temps avec le trafic. Pour Waze ou Plans, remplace le lien par l’adresse.</p>' +
     inp('live', 'Trajet lu dans l’app (minutes)', 'number', 'ex. 38', ' inputmode="numeric" min="0"') +
     '<p style="font-size:15px;color:var(--muted);margin:8px 0 0">L’app ne peut pas lire le trafic elle-même : le bouton ouvre l’itinéraire, tu lis la durée et tu l’inscris ici. Le trafic affiché est celui de <b>maintenant</b> ; pour un départ plus tard, utilise « Partir à » dans Google Maps. Les adresses restent sur cet appareil.</p></div>') +
     '<div class="panel" id="jvsleep"></div>' +
@@ -1179,10 +1181,12 @@ function jourView() {
   var live = function () { return r.live !== '' && r.live != null && isFinite(+r.live) && +r.live > 0; };
   function links() {
     if (!document.getElementById('jvgm')) return;
-    var h = encodeURIComponent(r.home || ''), dst = r.kind === 'sim' ? r.simPlace : r.park, p = encodeURIComponent(dst || '');
-    document.getElementById('jvgm').href = 'https://www.google.com/maps/dir/?api=1' + (r.home ? '&origin=' + h : '') + '&destination=' + p + '&travelmode=driving';
+    var h = encodeURIComponent(r.home || ''), dst = (r.kind === 'sim' ? r.simPlace : r.park) || '', p = encodeURIComponent(dst), isUrl = /^https?:\/\//.test(dst.trim());
+    document.getElementById('jvgm').href = isUrl ? dst.trim() : 'https://www.google.com/maps/dir/?api=1' + (r.home ? '&origin=' + h : '') + '&destination=' + p + '&travelmode=driving';
+    ['jvwz', 'jvam'].forEach(function (id) { document.getElementById(id).style.display = isUrl ? 'none' : ''; });
     document.getElementById('jvwz').href = 'https://waze.com/ul?q=' + p + '&navigate=yes';
     document.getElementById('jvam').href = 'https://maps.apple.com/?' + (r.home ? 'saddr=' + h + '&' : '') + 'daddr=' + p + '&dirflg=d';
+    var hint = document.getElementById('jvurlhint'); if (hint) hint.style.display = isUrl ? '' : 'none';
   }
   function table(cols, rows, day0, extra) {
     return '<div style="overflow-x:auto"><table class="jvt"><tr><th></th>' + cols.map(function (c) { return '<th>' + esc(c[0]) + '</th>'; }).join('') + '</tr>' +
