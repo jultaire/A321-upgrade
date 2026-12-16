@@ -233,13 +233,14 @@ html.dark, html.dark body { background: #0e1726; }
 html.dark #app { filter: invert(1) hue-rotate(180deg); }
 html.dark #app img, html.dark #app .top, html.dark #app .tile, html.dark #app .deck, html.dark #app .login, html.dark #app .btn:not(.alt), html.dark #app .sec > header, html.dark #app .pill, html.dark #app .qlinks a, html.dark #app .mytrk .sts button.on { filter: invert(1) hue-rotate(180deg); }
 html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { filter: none; }
+html.dark #app .sim { filter: invert(1) hue-rotate(180deg); }   /* simulateur ECAM : garder les vraies couleurs du cockpit en mode sombre */
 </style>
 </head>
 <body>
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'd24c65bdb2';
+var ITER = 310000, VERSION = 'e6bece7d5f';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
