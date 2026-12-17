@@ -240,7 +240,7 @@ html.dark #app .sim { filter: invert(1) hue-rotate(180deg); }   /* simulateur EC
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '00787fb594';
+var ITER = 310000, VERSION = 'ead8f689ec';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -1126,8 +1126,13 @@ function jourView() {
   var P = LS.get('jvp', { txt: '', act: -1 });
   if (!P.txt && D.roster) { P.txt = D.roster; P.src = D.roster; P.act = -1; LS.set('jvp', P); }
   else if (D.roster && P.src && P.txt === P.src && P.src !== D.roster) { P.txt = P.src = D.roster; P.act = -1; LS.set('jvp', P); }
-  // correctif 16 déc. : le 274 YUL-GIG du 17 déc. part à 1810 (et non 1710)
-  if (P.txt && P.txt.indexOf('274 YUL 17DEC26 1710') >= 0) { P.txt = P.txt.replace('274 YUL 17DEC26 1710', '274 YUL 17DEC26 1810'); if (P.src) P.src = P.src.replace('274 YUL 17DEC26 1710', '274 YUL 17DEC26 1810'); LS.set('jvp', P); if (r.date === '2026-12-17' && r.std === '17:10') { r.std = '18:10'; LS.set('jv', r); } }
+  // correctifs 16 déc. : heures recopiées à tort depuis la capture eCrew
+  var JV_FIX = [['274 YUL 17DEC26 1710', '274 YUL 17DEC26 1810'], ['275 GIG 22DEC26 0830 YUL 22DEC26 1830', '275 GIG 22DEC26 0930 YUL 22DEC26 1815'], ['252 YUL 24DEC26 1835', '252 YUL 24DEC26 1935'], ['253 AGP 27DEC26 0910 YUL 27DEC26 1225', '253 AGP 27DEC26 1010 YUL 27DEC26 1210']];
+  if (P.txt) { var fx = false; JV_FIX.forEach(function (f) { if (P.txt.indexOf(f[0]) >= 0) { P.txt = P.txt.replace(f[0], f[1]); fx = true; } });
+    if (D.roster && P.txt.trim() === D.roster.trim()) { if (P.src !== D.roster) { P.src = D.roster; fx = true; } }
+    if (fx) LS.set('jvp', P);
+    if (r.date === '2026-12-17' && r.std === '17:10') { r.std = '18:10'; LS.set('jv', r); }
+    if (r.date === '2026-12-24' && r.std === '18:35') { r.std = '19:35'; LS.set('jv', r); } }
   var PI = jvParse(P.txt);
   if ((P.act == null || P.act < 0 || !PI.items[P.act]) && PI.items.length) {
     var nx = PI.items.findIndex(function (x) { return x.kind === 'pair' && x.ok && x.legs[x.legs.length - 1].ams > Date.now(); });
