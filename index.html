@@ -240,7 +240,7 @@ html.dark #app .sim { filter: invert(1) hue-rotate(180deg); }   /* simulateur EC
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '682cf7cfe8';
+var ITER = 310000, VERSION = '00787fb594';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -1124,7 +1124,10 @@ function jourView() {
   if (!r.park && D.jvpark) r.park = D.jvpark;
   r.kind = r.kind || 'vol'; if (r.simAv == null || r.simAv === '') r.simAv = 30; if (r.simR0 == null || r.simR0 === '') r.simR0 = 25; if (r.simR1 == null || r.simR1 === '') r.simR1 = 50; if (r.nap == null) r.nap = '';
   var P = LS.get('jvp', { txt: '', act: -1 });
-  if (!P.txt && D.roster) { P.txt = D.roster; P.act = -1; LS.set('jvp', P); }
+  if (!P.txt && D.roster) { P.txt = D.roster; P.src = D.roster; P.act = -1; LS.set('jvp', P); }
+  else if (D.roster && P.src && P.txt === P.src && P.src !== D.roster) { P.txt = P.src = D.roster; P.act = -1; LS.set('jvp', P); }
+  // correctif 16 déc. : le 274 YUL-GIG du 17 déc. part à 1810 (et non 1710)
+  if (P.txt && P.txt.indexOf('274 YUL 17DEC26 1710') >= 0) { P.txt = P.txt.replace('274 YUL 17DEC26 1710', '274 YUL 17DEC26 1810'); if (P.src) P.src = P.src.replace('274 YUL 17DEC26 1710', '274 YUL 17DEC26 1810'); LS.set('jvp', P); if (r.date === '2026-12-17' && r.std === '17:10') { r.std = '18:10'; LS.set('jv', r); } }
   var PI = jvParse(P.txt);
   if ((P.act == null || P.act < 0 || !PI.items[P.act]) && PI.items.length) {
     var nx = PI.items.findIndex(function (x) { return x.kind === 'pair' && x.ok && x.legs[x.legs.length - 1].ams > Date.now(); });
