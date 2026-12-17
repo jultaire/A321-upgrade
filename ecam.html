@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Cockpit ECAM A321</title>
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:400;src:url('fonts/barlow-condensed-latin-400-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:500;src:url('fonts/barlow-condensed-latin-500-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:600;src:url('fonts/barlow-condensed-latin-600-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:700;src:url('fonts/barlow-condensed-latin-700-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:800;src:url('fonts/barlow-condensed-latin-800-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Semi Condensed';font-weight:400;src:url('fonts/barlow-semi-condensed-latin-400-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Semi Condensed';font-weight:500;src:url('fonts/barlow-semi-condensed-latin-500-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Semi Condensed';font-weight:600;src:url('fonts/barlow-semi-condensed-latin-600-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Semi Condensed';font-weight:700;src:url('fonts/barlow-semi-condensed-latin-700-normal.woff2') format('woff2')}@font-face{font-family:'Barlow Semi Condensed';font-weight:800;src:url('fonts/barlow-semi-condensed-latin-800-normal.woff2') format('woff2')}
+html, body { margin: 0; background: #eef2f7; color: #10243f; font-family: 'Barlow Semi Condensed', system-ui, sans-serif; }
+.bandeau { background: #7a1d1d; color: #fff; font-weight: 700; font-size: 15px; padding: 8px 14px; text-align: center; }
+.top { background: #0b2a55; color: #fff; padding: 12px 16px; font-size: 20px; font-weight: 700; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 12px; }
+#login { max-width: 360px; margin: 60px auto; background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 18px rgba(16,36,63,.12); }
+#login h1 { font-size: 22px; margin: 0 0 6px; }
+#login p { color: #4a5d78; margin: 0 0 16px; }
+#login input { width: 100%; box-sizing: border-box; font: inherit; font-size: 20px; padding: 10px 12px; border: 1px solid #9fb3c8; border-radius: 10px; margin-bottom: 12px; }
+#login button { width: 100%; font: inherit; font-size: 18px; font-weight: 700; padding: 10px; border: 0; border-radius: 10px; background: #0b2a55; color: #fff; cursor: pointer; }
+#err { color: #b45309; min-height: 1.2em; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="bandeau">Outil d’étude personnel — non approuvé. La documentation Air Transat fait foi.</div>
+<div class="top">Cockpit ECAM — A321 C-GEZX</div>
+<form id="login" autocomplete="off">
+  <h1>Accès simulateur</h1>
+  <p>Entre le mot de passe reçu.</p>
+  <input id="pw" type="password" inputmode="numeric" autocomplete="off" autofocus>
+  <button type="submit">Ouvrir</button>
+  <div id="err"></div>
+</form>
+<div class="wrap" id="simroot" hidden></div>
+<script>
+var ITER = 310000;
+function deriveKey(pw, salt) {
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  });
+}
+function gunzip(buf) {
+  var ds = new DecompressionStream('gzip');
+  return new Response(new Blob([buf]).stream().pipeThrough(ds)).text();
+}
+var BLOB = null;
+function getBlob() { if (!BLOB) BLOB = fetch('ecam.enc?v=3b5111a91e').then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }).then(function (ab) { return new Uint8Array(ab); }).catch(function (e) { BLOB = null; throw e; }); return BLOB; }
+document.getElementById('login').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var pw = document.getElementById('pw').value, err = document.getElementById('err'); err.textContent = 'Ouverture…';
+  getBlob().then(function (b) {
+    var salt = b.slice(4, 20), iv = b.slice(20, 32), ct = b.slice(32);
+    return deriveKey(pw, salt).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, k, ct); });
+  }).then(gunzip).then(function (txt) {
+    var m = JSON.parse(txt);
+    var st = document.createElement('style'); st.textContent = m.css; document.head.appendChild(st);
+    var sc = document.createElement('script'); sc.textContent = m.js; document.head.appendChild(sc);
+    document.getElementById('login').hidden = true;
+    var el = document.getElementById('simroot'); el.hidden = false; window.SIMUI.mount(el, { sound: true });
+  }).catch(function (e) { err.textContent = (e && e.message === 'net') ? 'Fichier non chargé : vérifie la connexion.' : 'Mot de passe incorrect.'; });
+});
+</script>
+</body>
+</html>
