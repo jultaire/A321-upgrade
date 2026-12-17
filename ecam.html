@@ -42,7 +42,7 @@ function gunzip(buf) {
   return new Response(new Blob([buf]).stream().pipeThrough(ds)).text();
 }
 var BLOB = null;
-function getBlob() { if (!BLOB) BLOB = fetch('ecam.enc?v=3b5111a91e').then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }).then(function (ab) { return new Uint8Array(ab); }).catch(function (e) { BLOB = null; throw e; }); return BLOB; }
+function getBlob() { if (!BLOB) BLOB = fetch('ecam.enc?v=ab8634a3f3').then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }).then(function (ab) { return new Uint8Array(ab); }).catch(function (e) { BLOB = null; throw e; }); return BLOB; }
 document.getElementById('login').addEventListener('submit', function (ev) {
   ev.preventDefault();
   var pw = document.getElementById('pw').value, err = document.getElementById('err'); err.textContent = 'Ouverture…';
