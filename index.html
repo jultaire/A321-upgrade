@@ -229,18 +229,40 @@ a.xref { color: #1d5fa8; text-decoration: underline; text-underline-offset: 2px;
 .qlinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .qlinks a { flex: 1 1 45%; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 6px 10px; border-radius: 10px; color: #fff; text-decoration: none; font-family: var(--cond); font-weight: 800; font-size: 17px; text-transform: uppercase; text-align: center; line-height: 1.05; }
 @media print { .top, #chips, .nav2, .mytrk, .tools, .qlinks, .chrono, .refs + .nav2 { display: none !important; } html.dark #app { filter: none; } body { background: #fff; } }
+.eg summary { font: 800 20px/1.2 var(--cond); text-transform: uppercase; color: var(--navy); cursor: pointer; }
+.eg[open] summary { margin-bottom: 8px; }
+.el { list-style: none; padding: 0; margin: 0; }
+.el li { padding: 9px 0; border-bottom: 1px solid #e6eef8; font-size: 17px; line-height: 1.38; }
+.el li:last-child { border-bottom: 0; }
+.el .pill { font-size: 12px; padding: 2px 8px; margin-right: 4px; vertical-align: 2px; }
+.eref { color: var(--muted); font-size: 14px; }
+.ei { font-size: 15px; color: #5a3d03; background: #fff4d6; border-radius: 10px; padding: 8px 10px; margin: 0 0 6px; }
+.eres { border-radius: 14px; padding: 12px 14px; margin-top: 12px; font-size: 17px; line-height: 1.4; border: 2px solid; }
+.eres.hi { background: #fdecec; border-color: #e7a3a3; } .eres.ok { background: #e8f6ee; border-color: #9fd3b4; } .eres.lo { background: #eef3fd; border-color: #a9c0ea; }
+.eres b.big { display: block; font: 800 24px/1.15 var(--cond); text-transform: uppercase; margin-bottom: 6px; }
+.eres.hi b.big { color: #b91c1c; } .eres.ok b.big { color: #15803d; } .eres.lo b.big { color: #1d4ed8; }
+.eres ul { margin: 6px 0 0; padding-left: 20px; } .eres li { margin: 3px 0; }
+.enum { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
+.enum div { background: #f6f9fd; border: 1.5px solid #cddcee; border-radius: 12px; padding: 8px 10px; }
+.enum small { display: block; font: 700 13px/1.2 var(--cond); text-transform: uppercase; color: var(--muted); }
+.enum b { font: 800 22px/1.2 var(--cond); color: var(--navy); }
+.escn { font-size: 18px; line-height: 1.45; background: #0b2a55; color: #fff; border-radius: 14px; padding: 12px 14px; }
+.escn b { color: #ffd166; }
+.ebtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.ebtns button { font: 800 19px var(--cond); text-transform: uppercase; padding: 12px 6px; border-radius: 12px; border: 2px solid var(--navy); background: #fff; color: var(--navy); }
+.ebtns button.sel { background: var(--navy); color: #fff; }
 html.dark, html.dark body { background: #0e1726; }
 html.dark #app { filter: invert(1) hue-rotate(180deg); }
 html.dark #app img, html.dark #app .top, html.dark #app .tile, html.dark #app .deck, html.dark #app .login, html.dark #app .btn:not(.alt), html.dark #app .sec > header, html.dark #app .pill, html.dark #app .qlinks a, html.dark #app .mytrk .sts button.on { filter: invert(1) hue-rotate(180deg); }
 html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { filter: none; }
-html.dark #app .sim { filter: invert(1) hue-rotate(180deg); }   /* simulateur ECAM : garder les vraies couleurs du cockpit en mode sombre */
+html.dark #app .sim, html.dark #app .escn { filter: invert(1) hue-rotate(180deg); }   /* simulateur ECAM : garder les vraies couleurs du cockpit en mode sombre */
 </style>
 </head>
 <body>
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '972cb776e6';
+var ITER = 310000, VERSION = '01772fb891';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -404,6 +426,7 @@ function renderRoute() {
   if (h[0] === 'mem') return memHub();
   if (h[0] === 'rapport') return rapport();
   if (h[0] === 'jour') return jourView();
+  if (h[0] === 'energie') return energieView();
   home();
 }
 function ficheRow(code) {
@@ -518,6 +541,7 @@ function home() {
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)" href="#/mem"><b>Memory Items</b><span>Apprendre chaque [MEM] et les actions du commandant, puis réciter</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#065f46,#0b2a55)" href="#/rapport"><b>Rapport express</b><span>Dicter un Pilot Report ou un Safety Report · copier dans Icarus · aviser l’ALPA</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#1e3a8a,#7c3aed)" href="#/jour"><b>Jour de vol</b><span>Heure de réveil et de départ · trafic en direct · sommeil, sieste, décalage</span></a>';
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#0f766e,#0b2a55)" href="#/energie"><b>Énergie & anticipation</b><span>Vecteurs · profil · décélération · configuration · drills de calcul mental</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · séquence · rappel des fiches</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/fav"><b>Favoris</b><span>' + LS.get('fav', []).length + ' fiche(s) marquée(s) ★</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#64748b,#334155)" href="#/archive"><b>Archive</b><span>Command Course et ses quiz · toujours consultables</span></a>';
@@ -1116,6 +1140,104 @@ function jvParse(txt) {
   return { items: out, errs: errs };
 }
 function jvBlk(ms) { var m = Math.round(ms / 60000); return Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + m % 60; }
+/* ---------- Énergie & anticipation ---------- */
+// modèle volontairement simple (règles de pouce FSF/FCTM) : 3 NM par 1 000 ft (3°), décélération en palier jusqu'à S à 10 kt/NM (20 avec speedbrakes),
+// puis approche décélérée : CONF 1/S au FDP, S → VAPP sur le glide (FCTM PR-NP-SOP-190-CONF-A)
+function egCalc(c) {
+  var H = Math.max(0, c.alt - c.elev), dv = Math.max(0, c.ias - Math.max(c.vapp, c.s || c.vapp));
+  var tasAvg = ((c.ias + c.vapp) / 2) * (1 + 0.02 * (c.elev + H / 2) / 1000), wf = Math.max(0.5, (tasAvg + c.wind) / tasAvg);
+  var dDesc = 3 * H / 1000 * wf, dDec = dv / 10, dDecSb = dv / 20, need = dDesc + dDec, m = c.tm - need;
+  var tasNow = c.ias * (1 + 0.02 * c.alt / 1000), gs = Math.max(60, tasNow + c.wind), avail = Math.max(0.5, c.tm - dDec);
+  var vs = H / (avail / gs * 60), altT = c.elev + Math.max(0, c.tm - dDec) / wf * 1000 / 3;
+  var st = m < -2 ? 'hi' : m > 4 ? 'lo' : 'ok';
+  return { H: H, dDesc: dDesc, dDec: dDec, dDecSb: dDecSb, need: need, m: m, st: st, vs: vs, altT: altT, gs: gs, sbOk: c.tm - (dDesc + dDecSb) >= -1 };
+}
+function egAdvice(c, r) {
+  var a = [];
+  if (r.st === 'hi') {
+    a.push('Haut d’environ <b>' + Math.round(-r.m) + ' NM</b> (≈ ' + (Math.round(-r.m * 300 / 100) * 100).toLocaleString('fr-CA') + ' ft au-dessus du profil). Le dire tout de suite au F/O, avec le plan.');
+    a.push(r.sbOk ? 'Les <b>speedbrakes</b> devraient suffire (≈ 20 kt/NM au lieu de 10). Vérifier d’abord la marge sur VLS, surtout avant un virage.' : 'Les speedbrakes seuls ne suffisent probablement pas : prévoir aussi le <b>train tôt</b>, de préférence sous 220 kt (VLO 250), avant les volets 2.');
+    a.push('Garder la vitesse et une descente raide le plus longtemps possible (OP DES, vitesse sélectionnée plus élevée), puis décélérer en palier.');
+    if (r.m < -6) a.push('Écart important : demander <b>plus de track miles</b> ou un 360 à l’ATC maintenant, pas à 3 000 ft.');
+    a.push('Porte de décision : pas stabilisé à 1 000 ft AAL (IMC) → remise des gaz obligatoire (FCOM PRO-NOR-SOP-18-A).');
+  } else if (r.st === 'lo') {
+    a.push('Environ <b>' + Math.round(r.m) + ' NM de marge</b> : tu es bas ou en avance sur le profil.');
+    a.push('Réduire le taux de descente (V/S) ou se mettre en palier plutôt que d’arriver bas et lent loin de la piste.');
+    a.push('Décélérer plus tôt et configurer progressivement ; ne pas rester à IDLE sous la vitesse d’approche.');
+    a.push('Vérifier le trajet réel : un raccourci de l’ATC peut faire disparaître cette marge d’un coup.');
+  } else {
+    a.push('Sur le profil (marge ' + (r.m >= 0 ? '+' : '') + r.m.toFixed(1) + ' NM). Continuer à refaire le calcul à chaque vecteur.');
+    a.push('Configurer à vitesse de manœuvre + 10 kt (GD + 10 → CONF 1, etc.) : ≈ 10 kt/NM en palier.');
+    a.push('Anticiper le prochain raccourci : avoir déjà en tête où sortir les speedbrakes ou le train.');
+  }
+  if (c.wind > 10) a.push('⚠ Vent arrière : la distance nécessaire augmente. À l’atterrissage, vent arrière prévu > 10 kt → approche décélérée non permise sur C-GEZX.');
+  return a;
+}
+function egRes(c, r) {
+  var big = { hi: 'Haut', ok: 'Sur le profil', lo: 'Bas / en avance' }[r.st];
+  return '<div class="eres ' + r.st + '"><b class="big">' + big + '</b>' +
+    '<div class="enum"><div><small>Altitude à perdre</small><b>' + Math.round(r.H).toLocaleString('fr-CA') + ' ft</b></div>' +
+    '<div><small>Distance pour descendre</small><b>' + r.dDesc.toFixed(1) + ' NM</b></div>' +
+    '<div><small>Ralentir jusqu’à S</small><b>' + r.dDec.toFixed(1) + ' NM</b><small>' + r.dDecSb.toFixed(1) + ' NM avec SPD BRK</small></div>' +
+    '<div><small>Nécessaire / disponible</small><b>' + r.need.toFixed(0) + ' / ' + c.tm + ' NM</b></div>' +
+    '<div><small>Altitude cible ici</small><b>' + (Math.round(r.altT / 100) * 100).toLocaleString('fr-CA') + ' ft</b></div>' +
+    '<div><small>V/S requise (GS ' + Math.round(r.gs) + ')</small><b>' + (Math.round(r.vs / 100) * 100).toLocaleString('fr-CA') + ' ft/min</b></div></div>' +
+    '<ul>' + egAdvice(c, r).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
+}
+function egRand(a, b, st) { return Math.round((a + Math.random() * (b - a)) / st) * st; }
+function egScen() {
+  var elev = [0, 100, 200, 400, 800, 1500][Math.floor(Math.random() * 6)];
+  var alt = elev + egRand(3000, 11000, 500), ias = alt > 10000 ? egRand(250, 300, 10) : egRand(200, 250, 10);
+  var vapp = egRand(135, 150, 1), wind = egRand(-20, 25, 5), sspd = vapp + egRand(30, 45, 1);
+  var c0 = { alt: alt, elev: elev, ias: ias, vapp: vapp, s: sspd, wind: wind, tm: 0 }, n0 = egCalc(Object.assign({}, c0, { tm: 0 })).need;
+  c0.tm = Math.max(8, Math.round(n0 + egRand(-8, 8, 1)));
+  var ctx = ['Vecteur cap 270, « descendez 3 000 ft, prévoyez l’ILS 24R ».', 'Base à gauche demandée par l’ATC, « raccourci vers la finale ».', 'Vent arrière droit, « on vous rappelle pour la base ».', 'Direct le FAF, « autorisé approche ILS ».', 'ATC : « attendez-vous à 15 NM de moins que la STAR ».'];
+  c0.ctx = ctx[Math.floor(Math.random() * ctx.length)];
+  return c0;
+}
+function energieView() {
+  var E = D.energie || { html: '', src: [] }, r = LS.get('eg', {}), K = ['alt', 'elev', 'ias', 'tm', 'wind', 'vapp', 's'];
+  var def = { alt: 8000, elev: 100, ias: 250, tm: 30, wind: 0, vapp: 140, s: 180 };
+  K.forEach(function (k) { if (r[k] == null || r[k] === '') r[k] = def[k]; });
+  function inp(k, lab, ph) { return '<div><label for="eg_' + k + '">' + lab + '</label><input id="eg_' + k + '" data-k="' + k + '" type="number" inputmode="numeric" value="' + esc(r[k]) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></div>'; }
+  var src = (E.src || []).map(function (x) { return '<li><b>' + esc(x[0]) + '</b> — ' + esc(x[1]) + (x[2] ? ' · <a class="xref" href="' + esc(x[2]) + '" target="_blank" rel="noopener">lien</a>' : '') + '</li>'; }).join('');
+  $app.innerHTML = topbar('Énergie & anticipation', { back: '#/' }) + '<div class="wrap">' +
+    '<div class="note">Objectif : savoir à chaque vecteur si l’avion est <b>haut, sur le profil ou bas</b>, et quoi faire. Le calcul ci-dessous est une règle de pouce de vérification (3 NM par 1 000 ft, 10 kt/NM en palier jusqu’à S). L’energy circle et le FMS restent la référence.</div>' +
+    '<div class="panel rf"><h3>Calcul sous vecteurs</h3><div class="row2">' + inp('alt', 'Altitude (ft)') + inp('elev', 'Élévation piste (ft)') + '</div><div class="row2">' + inp('ias', 'Vitesse IAS (kt)') + inp('vapp', 'VAPP (kt)') + '</div><div class="row2">' + inp('tm', 'Track miles au toucher (NM)') + inp('wind', 'Vent moyen (+ arrière / − face)') + '</div><div class="row2">' + inp('s', 'S speed (PERF APPR)') + '<div style="align-self:end;font-size:14px;color:var(--muted)">Hypothèse : palier pour ralentir jusqu’à S, CONF 1/S au FDP, puis S → VAPP sur le glide (approche décélérée).</div></div><div id="egout"></div></div>' +
+    '<div class="panel rf"><h3>Drill : haut, OK ou bas ?</h3><p style="margin:0 0 10px;font-size:16px;color:var(--muted)">Calcule de tête, choisis, puis compare. Refais-le à voix haute comme si tu briefais ton F/O.</p><div id="egdrill"></div><button class="btn" id="egnew" style="margin-top:10px">Nouveau scénario</button></div>' +
+    '<div class="panel rf"><h3>Vitesse max au FAF</h3><div class="row2">' + '<div><label for="eg_fv">VAPP (kt)</label><input id="eg_fv" type="number" inputmode="numeric" value="' + esc(r.fv || 140) + '"></div><div><label for="eg_fd">FAF : distance du seuil (NM)</label><input id="eg_fd" type="number" inputmode="decimal" value="' + esc(r.fd || 6) + '"></div></div><div class="row2"><div><label for="eg_fs">Point stabilisé (NM du seuil)</label><input id="eg_fs" type="number" inputmode="decimal" value="' + esc(r.fs || 3) + '"></div><div id="egfo" style="align-self:end"></div></div>' +
+    '<p style="font-size:14px;color:var(--muted);margin:8px 0 0">Méthode FSF ALAR BN 4.2 : 10 kt/NM entre le FAF et le point de stabilisation (≈ 3 NM pour 1 000 ft AAL sur 3°). Sert à accepter ou refuser une vitesse ATC.</p></div>' +
+    '<h2 class="lab">Fiche — sources Air Transat et Airbus</h2>' + E.html +
+    '<details class="panel eg"><summary>Sources</summary><ul class="el">' + src + '</ul></details>' +
+    '<p style="text-align:center;color:#4a5d78;font-size:14px;margin-top:18px">Outil d’étude personnel — non approuvé. La documentation Air Transat fait foi.</p></div>';
+  function calc() {
+    var c = {}; K.forEach(function (k) { var v = parseFloat(document.getElementById('eg_' + k).value); c[k] = isNaN(v) ? def[k] : v; r[k] = document.getElementById('eg_' + k).value; });
+    LS.set('eg', r); document.getElementById('egout').innerHTML = egRes(c, egCalc(c));
+  }
+  function faf() {
+    var v = +document.getElementById('eg_fv').value || 0, d = +document.getElementById('eg_fd').value || 0, s0 = +document.getElementById('eg_fs').value || 0;
+    r.fv = v; r.fd = d; r.fs = s0; LS.set('eg', r);
+    document.getElementById('egfo').innerHTML = '<div class="enum" style="margin:0"><div><small>Vitesse max au FAF</small><b>' + Math.round(v + 10 * Math.max(0, d - s0)) + ' kt</b></div></div>';
+  }
+  var S = null;
+  function drill() {
+    S = egScen(); var box = document.getElementById('egdrill');
+    box.innerHTML = '<div class="escn">' + esc(S.ctx) + '<br>Altitude <b>' + S.alt.toLocaleString('fr-CA') + ' ft</b> · piste <b>' + S.elev + ' ft</b> · <b>' + S.ias + ' kt</b> · S <b>' + S.s + '</b> · VAPP <b>' + S.vapp + '</b><br>Track miles estimés : <b>' + S.tm + ' NM</b> · vent <b>' + (S.wind > 0 ? S.wind + ' kt arrière' : S.wind < 0 ? (-S.wind) + ' kt de face' : 'calme') + '</b></div>' +
+      '<div class="ebtns"><button data-a="hi">Haut</button><button data-a="ok">OK</button><button data-a="lo">Bas</button></div><div id="egdr"></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-a]'), function (b) {
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(box.querySelectorAll('[data-a]'), function (x) { x.classList.toggle('sel', x === b); });
+        var res = egCalc(S), good = b.getAttribute('data-a') === res.st, sc = LS.get('egsc', { n: 0, ok: 0 });
+        if (!S.done) { sc.n++; if (good) sc.ok++; LS.set('egsc', sc); S.done = 1; }
+        document.getElementById('egdr').innerHTML = '<p style="font:800 19px var(--cond);text-transform:uppercase;margin:12px 0 0;color:' + (good ? '#15803d' : '#b91c1c') + '">' + (good ? 'Bonne lecture' : 'À revoir') + ' · score ' + sc.ok + '/' + sc.n + '</p>' + egRes(S, res);
+      });
+    });
+  }
+  K.forEach(function (k) { document.getElementById('eg_' + k).addEventListener('input', calc); });
+  ['fv', 'fd', 'fs'].forEach(function (k) { document.getElementById('eg_' + k).addEventListener('input', faf); });
+  document.getElementById('egnew').addEventListener('click', drill);
+  calc(); faf(); drill();
+}
 function jourView() {
   var r = LS.get('jv', {});
   JV_SEG.forEach(function (x) { if (r[x[0]] == null || r[x[0]] === '') r[x[0]] = x[2]; });
