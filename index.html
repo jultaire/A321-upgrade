@@ -251,18 +251,47 @@ a.xref { color: #1d5fa8; text-decoration: underline; text-underline-offset: 2px;
 .ebtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 .ebtns button { font: 800 19px var(--cond); text-transform: uppercase; padding: 12px 6px; border-radius: 12px; border: 2px solid var(--navy); background: #fff; color: var(--navy); }
 .ebtns button.sel { background: var(--navy); color: #fff; }
+.cm { display: block; background: #fff; border: 2px solid #cddcee; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; color: var(--ink); }
+.cm b { display: block; font: 800 21px/1.15 var(--cond); text-transform: uppercase; color: var(--navy); }
+.cm span { display: block; font-size: 15px; color: var(--muted); margin-top: 3px; }
+.cm.done { border-color: #9fd3b4; box-shadow: inset 5px 0 0 #15803d; }
+.cbar { height: 10px; background: #e6eef8; border-radius: 6px; overflow: hidden; margin: 8px 0 4px; } .cbar i { display: block; height: 100%; background: #15803d; }
+.cvs { width: 100%; border-collapse: collapse; font-size: 15px; } .cvs td, .cvs th { border-bottom: 1px solid #e6eef8; padding: 7px 6px; text-align: left; vertical-align: top; }
+.cvs th { font: 700 14px var(--cond); text-transform: uppercase; color: var(--muted); }
+.cvs td.o { color: #92400e; } .cvs td.n { color: #166534; font-weight: 600; }
+.cpts { margin: 0; padding-left: 20px; } .cpts li { margin: 7px 0; font-size: 17px; line-height: 1.4; }
+.cobj { font-size: 17px; background: #eef5fd; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+.cq { border: 2px solid #cddcee; border-radius: 14px; padding: 12px; margin-bottom: 12px; background: #fff; }
+.cq p.q { font-size: 18px; font-weight: 600; margin: 0 0 8px; line-height: 1.35; }
+.cq button.o { display: block; width: 100%; text-align: left; font: 500 16px/1.35 var(--semi); padding: 10px 12px; margin: 6px 0; border-radius: 10px; border: 2px solid #cddcee; background: #f6f9fd; color: var(--ink); }
+.cq button.o.ok { border-color: #15803d; background: #e8f6ee; } .cq button.o.ko { border-color: #b91c1c; background: #fdecec; }
+.cq .ex { font-size: 16px; margin-top: 8px; line-height: 1.4; } .cq .ex small { display: block; color: var(--muted); margin-top: 4px; }
+.flip { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.flip button { min-height: 96px; border-radius: 14px; border: 2px solid #a9c5e6; background: #fff; color: var(--navy); font: 700 17px/1.3 var(--semi); padding: 12px; text-align: left; }
+.flip button.on { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 600; }
+.xp { display: grid; grid-template-columns: 1fr; gap: 12px; } @media (min-width: 760px) { .xp { grid-template-columns: 1.1fr 1fr; } }
+.xchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; } .xchips .chip { font-size: 16px; padding: 7px 11px; }
+.xchips .chip.on { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.xlaw { border-radius: 14px; padding: 12px; color: #fff; } .xlaw b { font: 800 24px/1.1 var(--cond); display: block; text-transform: uppercase; }
+.xlaw ul { margin: 6px 0 0; padding-left: 18px; font-size: 15px; } .xlaw li { margin: 3px 0; }
+.svgfc { width: 100%; height: auto; background: #0b1726; border-radius: 14px; }
+.lad button { display: block; width: 100%; text-align: left; border: 0; border-radius: 12px; padding: 12px 14px; margin: 0 0 6px; color: #fff; font: 800 19px var(--cond); text-transform: uppercase; }
+.lad .det { background: #f6f9fd; border: 1.5px solid #cddcee; border-radius: 12px; padding: 10px 12px; margin: -2px 0 10px; font-size: 16px; line-height: 1.4; }
+.gls { display: flex; gap: 12px; justify-content: center; margin: 10px 0; } .gls div { width: 120px; text-align: center; background: #10161d; border-radius: 10px; padding: 8px; color: #6b7280; font: 800 15px var(--cond); }
+.gls .g { color: #22c55e; text-shadow: 0 0 6px #22c55e; } .gls .r { color: #ef4444; font-size: 26px; line-height: 1; } .gls .bl { animation: cblink .6s steps(2) infinite; } @keyframes cblink { 50% { opacity: .15; } }
+.saud { text-align: center; font: 800 18px var(--cond); color: #b45309; min-height: 24px; }
 html.dark, html.dark body { background: #0e1726; }
 html.dark #app { filter: invert(1) hue-rotate(180deg); }
 html.dark #app img, html.dark #app .top, html.dark #app .tile, html.dark #app .deck, html.dark #app .login, html.dark #app .btn:not(.alt), html.dark #app .sec > header, html.dark #app .pill, html.dark #app .qlinks a, html.dark #app .mytrk .sts button.on { filter: invert(1) hue-rotate(180deg); }
 html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { filter: none; }
-html.dark #app .sim, html.dark #app .escn { filter: invert(1) hue-rotate(180deg); }   /* simulateur ECAM : garder les vraies couleurs du cockpit en mode sombre */
+html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app .gls, html.dark #app .xlaw, html.dark #app .lad button { filter: invert(1) hue-rotate(180deg); }   /* simulateur ECAM : garder les vraies couleurs du cockpit en mode sombre */
 </style>
 </head>
 <body>
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '01772fb891';
+var ITER = 310000, VERSION = '5a0c75bfcb';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -418,7 +447,7 @@ function renderRoute() {
   if (h[0] === 'c') return coll(h[1]);
   if (h[0] === 'f') { var sq = (h[2] || '').split('?q='); return fiche(decodeURIComponent(h[1]), sq[0], sq[1] ? decodeURIComponent(sq[1]) : ''); }
   if (h[0] === 'search') return search(h[1]);
-  if (h[0] === 'sim') return simView();
+  if (h[0] === 'sim') return simView(h[1]);
   if (h[0] === 'archive') return archive();
   if (h[0] === 'fav') return favs();
   if (h[0] === 'quiz') return h[1] ? deck(h[1]) : quizHome();
@@ -427,6 +456,7 @@ function renderRoute() {
   if (h[0] === 'rapport') return rapport();
   if (h[0] === 'jour') return jourView();
   if (h[0] === 'energie') return energieView();
+  if (h[0] === 'cours') return h[1] ? coursMod(h[1]) : coursHome();
   home();
 }
 function ficheRow(code) {
@@ -479,9 +509,9 @@ function loadSim() {
     }).catch(function (e) { SIMP = null; throw e; });
   return SIMP;
 }
-function simView() {
-  $app.innerHTML = topbar('Cockpit ECAM — pilote ELEC / HYD', { back: '#/' }) + '<div class="wrap" id="simroot"><p style="color:#4a5d78">Chargement…</p></div>';
-  loadSim().then(function (S) { var el = document.getElementById('simroot'); if (el && S) S.mount(el, { sound: true }); })
+function simView(sc) {
+  $app.innerHTML = topbar('Cockpit ECAM — pilote ELEC / HYD', { back: sc ? 'javascript:history.back()' : '#/' }) + '<div class="wrap" id="simroot"><p style="color:#4a5d78">Chargement…</p></div>';
+  loadSim().then(function (S) { var el = document.getElementById('simroot'); if (el && S) { S.mount(el, { sound: true }); if (sc && S._start) { try { var sel = document.getElementById('simsc'); if (sel) sel.value = sc; S._start(sc); } catch (e) {} } } })
     .catch(function () { var el = document.getElementById('simroot'); if (el) el.innerHTML = '<p style="color:#b45309">Simulateur non chargé : ouvre l’app une fois avec du réseau.</p>'; });
 }
 function loadBM() {
@@ -541,6 +571,7 @@ function home() {
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)" href="#/mem"><b>Memory Items</b><span>Apprendre chaque [MEM] et les actions du commandant, puis réciter</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#065f46,#0b2a55)" href="#/rapport"><b>Rapport express</b><span>Dicter un Pilot Report ou un Safety Report · copier dans Icarus · aviser l’ALPA</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#1e3a8a,#7c3aed)" href="#/jour"><b>Jour de vol</b><span>Heure de réveil et de départ · trafic en direct · sommeil, sieste, décalage</span></a>';
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#7c3aed,#0b2a55)" href="#/cours"><b>Cours interactif · démo</b><span>Flight Controls : le CBT Pelesys repensé pour nos A321 — manipuler, tester, voler</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#0f766e,#0b2a55)" href="#/energie"><b>Énergie & anticipation</b><span>Vecteurs · profil · décélération · configuration · drills de calcul mental</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · séquence · rappel des fiches</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/fav"><b>Favoris</b><span>' + LS.get('fav', []).length + ' fiche(s) marquée(s) ★</span></a>';
@@ -1140,6 +1171,174 @@ function jvParse(txt) {
   return { items: out, errs: errs };
 }
 function jvBlk(ms) { var m = Math.round(ms / 60000); return Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + m % 60; }
+/* ---------- Cours interactif (démo Flight Controls) ---------- */
+var SIMNAMES = { elac: '17 · ELAC 1+2 FAULT', elev: '18 · L+R ELEV FAULT', stab: '19 · STABILIZER JAM', gy: '4 · HYD G+Y SYS LO PR', flaps: 'T3 · FLAPS LOCKED', slats: 'T4 · SLATS LOCKED' };
+function coursData() { return (D.cours || {}).fctl; }
+function coursProg() { return LS.get('cfc', {}); }
+function coursHome() {
+  var C = coursData(); if (!C) { $app.innerHTML = topbar('Cours interactif', { back: '#/' }) + '<div class="wrap"><p>Contenu non chargé.</p></div>'; return; }
+  var P = coursProg(), n = C.modules.length, done = C.modules.filter(function (m) { return P[m.id] && P[m.id].done; }).length, tot = 0;
+  C.modules.forEach(function (m) { tot += m.min; });
+  $app.innerHTML = topbar('Cours interactif · ' + esc(C.titre), { back: '#/' }) + '<div class="wrap">' +
+    '<div class="note"><b>Démo.</b> Le même cours que le CBT annuel, repensé : 7 modules courts, chacun avec l’essentiel, une manipulation, un cas réel et un test expliqué. Contenu vérifié et corrigé pour nos A321 (C-GEZX).</div>' +
+    '<div class="panel"><table class="cvs"><tr><th></th><th>CBT actuel</th><th>Cours interactif</th></tr>' +
+    '<tr><td>Format</td><td class="o">160 diapositives à faire défiler</td><td class="n">7 modules de 5 à 10 min (~' + tot + ' min)</td></tr>' +
+    '<tr><td>Avion</td><td class="o">A320-214 générique</td><td class="n">A321 C-GEZX : écarts signalés ⚠</td></tr>' +
+    '<tr><td>Apprentissage</td><td class="o">Lecture passive, même contenu chaque année</td><td class="n">Explorateur de pannes, cartes, cas concrets, lien vers le Cockpit ECAM</td></tr>' +
+    '<tr><td>Vérification</td><td class="o">Complété = vu</td><td class="n">Test par module avec explications et références</td></tr></table></div>' +
+    '<h2 class="lab">Progression · ' + done + '/' + n + '</h2><div class="cbar"><i style="width:' + Math.round(100 * done / n) + '%"></i></div>' +
+    C.modules.map(function (m, i) { var p = P[m.id]; return '<a class="cm' + (p && p.done ? ' done' : '') + '" href="#/cours/' + m.id + '"><b>' + (i + 1) + ' · ' + esc(m.titre) + '</b><span>' + m.min + ' min' + (p && p.done ? ' · test ' + p.ok + '/' + p.n : '') + (m.sim && m.sim.length ? ' · Cockpit ECAM' : '') + '</span></a>'; }).join('') +
+    '<a class="cm" href="#/cours/final" style="border-color:#7c3aed"><b>Test final</b><span>' + C.modules.reduce(function (a, m) { return a + m.quiz.length; }, 0) + ' questions mélangées' + (P.final ? ' · dernier score ' + P.final.ok + '/' + P.final.n : '') + '</span></a>' +
+    '<p style="font-size:14px;color:var(--muted);margin-top:14px">Source : ' + esc(C.source) + ', réécrit en français. Référence : ' + esc(C.avion) + ', FCTM, QRH, CCQ A320/A330. Non inclus dans la démo : la leçon « Normal Procedures » du CBT.<br>Outil d’étude personnel — non approuvé. La documentation Air Transat fait foi.</p></div>';
+}
+function coursQuiz(box, qs, key, onEnd) {
+  var res = {}, n = qs.length;
+  box.innerHTML = qs.map(function (q, i) {
+    var ord = q.o.map(function (_, k) { return k; }).sort(function () { return Math.random() - 0.5; });
+    return '<div class="cq" data-i="' + i + '"><p class="q">' + (i + 1) + '. ' + q.q + '</p>' + ord.map(function (k) { return '<button class="o" data-k="' + k + '">' + q.o[k] + '</button>'; }).join('') + '<div class="ex"></div></div>';
+  }).join('') + '<div id="cqend"></div>';
+  Array.prototype.forEach.call(box.querySelectorAll('.cq'), function (el) {
+    var i = +el.getAttribute('data-i'), q = qs[i];
+    Array.prototype.forEach.call(el.querySelectorAll('button.o'), function (b) {
+      b.addEventListener('click', function () {
+        if (res[i] != null) return; var k = +b.getAttribute('data-k'), ok = k === q.a; res[i] = ok;
+        b.classList.add(ok ? 'ok' : 'ko'); if (!ok) Array.prototype.forEach.call(el.querySelectorAll('button.o'), function (x) { if (+x.getAttribute('data-k') === q.a) x.classList.add('ok'); });
+        el.querySelector('.ex').innerHTML = '<b style="color:' + (ok ? '#15803d' : '#b91c1c') + '">' + (ok ? 'Exact.' : 'Pas tout à fait.') + '</b> ' + q.ex + '<small>' + esc(q.ref) + '</small>';
+        var k2 = Object.keys(res); if (k2.length === n) { var okn = k2.filter(function (x) { return res[x]; }).length; onEnd(okn, n); }
+      });
+    });
+  });
+}
+function coursArchi(box) {
+  var F = {}, L = ['ELAC1', 'ELAC2', 'SEC1', 'SEC2', 'SEC3', 'FAC1', 'FAC2', 'G', 'B', 'Y', 'THS'];
+  var LAB = { ELAC1: 'ELAC 1', ELAC2: 'ELAC 2', SEC1: 'SEC 1', SEC2: 'SEC 2', SEC3: 'SEC 3', FAC1: 'FAC 1', FAC2: 'FAC 2', G: 'HYD G', B: 'HYD B', Y: 'HYD Y', THS: 'THS JAM' };
+  var PRE = [['G+Y', ['G', 'Y'], 'gy'], ['G+B', ['G', 'B']], ['B+Y', ['B', 'Y']], ['ELAC 1+2', ['ELAC1', 'ELAC2'], 'elac'], ['3 SEC', ['SEC1', 'SEC2', 'SEC3']], ['STAB JAM', ['THS'], 'stab'], ['2 FAC', ['FAC1', 'FAC2']]];
+  var SPH = { 1: 'G', 2: 'Y', 3: 'B', 4: 'Y', 5: 'G' }, SPC = { 1: 'SEC3', 2: 'SEC3', 3: 'SEC1', 4: 'SEC1', 5: 'SEC2' };
+  function up(k) { return !F[k]; }
+  function any(a) { return a.some(up); }
+  function calc() {
+    var r = {}, pitchC = any(['ELAC1', 'ELAC2', 'SEC1', 'SEC2']);
+    r.elevL = pitchC && any(['B', 'G']); r.elevR = pitchC && any(['Y', 'B']);
+    r.ail = any(['ELAC1', 'ELAC2']) && any(['B', 'G']);
+    r.sp = {}; for (var i = 1; i <= 5; i++) r.sp[i] = up(SPH[i]) && up(SPC[i]);
+    r.thsHyd = any(['G', 'Y']); r.thsElec = r.thsHyd && !F.THS && pitchC; r.thsMan = r.thsHyd;
+    r.rud = any(['G', 'B', 'Y']); r.yd = (up('FAC1') && up('G')) || (up('FAC2') && up('Y'));
+    r.slat = up('G') && up('B') ? 2 : any(['G', 'B']) ? 1 : 0; r.flap = up('G') && up('Y') ? 2 : any(['G', 'Y']) ? 1 : 0;
+    r.sb = !(F.SEC1 && F.SEC3) && r.elevL && r.elevR && [2, 3, 4].some(function (k) { return r.sp[k]; });
+    var lvl = 0, why = [], prot = 'Toutes', yaw = r.yd ? 'Coordination + amortisseur' : 'Mécanique (palonniers)';
+    function alt(w, np) { if (np) { if (lvl < 2) lvl = 2; } else if (lvl < 1) lvl = 1; why.push(w); }
+    if (F.ELAC1 && F.ELAC2) alt('ELAC 1 + 2');
+    if (F.SEC1 && F.SEC2 && F.SEC3) alt('3 SEC');
+    if (F.THS) alt('STABILIZER JAM');
+    if (![1, 2, 3, 4, 5].some(function (k) { return r.sp[k]; })) alt('tous les spoilers');
+    if ((F.ELAC2 && F.B) || (F.ELAC1 && F.G) || (F.ELAC1 && F.Y)) alt('ELAC + circuit hydraulique');
+    if (F.G && F.Y) { alt('HYD G + Y'); yaw = 'Mécanique (palonniers)'; }
+    if (F.G && F.B) alt('HYD G + B', 1);
+    var fac2 = F.FAC1 && F.FAC2;
+    var mech = !r.elevL && !r.elevR;
+    if ((lvl || mech) && r.yd) yaw = 'Amortisseur seulement (±5°)';
+    if (fac2 && !lvl && !mech) prot = 'Voir FCOM DSC-27-20-20';
+    var name = mech ? 'Secours mécanique (tangage)' : lvl === 2 ? 'Alternée sans protection' : lvl === 1 ? 'Alternée (protections réduites)' : fac2 ? 'ALTN LAW indiquée' : 'Normale';
+    var col = mech ? '#7f1d1d' : lvl === 2 ? '#c2410c' : lvl === 1 || fac2 ? '#b45309' : '#15803d';
+    if (lvl === 2) prot = 'Facteur de charge seulement'; else if (lvl === 1) prot = 'Réduites : facteur de charge, stabilité basse et haute vitesse'; if (mech) prot = 'Aucune';
+    var roll = mech ? (r.ail || [1, 2, 3, 4, 5].some(function (k) { return r.sp[k]; }) ? 'Direct' : 'Palonniers') : lvl ? 'Direct' : 'Normal (taux de roulis)';
+    var pfd = mech ? 'MAN PITCH TRIM ONLY (rouge)' : lvl ? 'X ambre à la place des « = »' : fac2 ? 'Voir FCOM DSC-27-20-20' : '« = » verts';
+    var gear = mech ? '—' : lvl ? 'DIRECTE : USE MAN PITCH TRIM' : fac2 ? 'Pas de passage en DIRECTE' : 'Normale (arrondi)';
+    if (!r.thsMan && mech) { name = 'Plus de tangage disponible'; }
+    return { r: r, name: name, col: col, prot: prot, roll: roll, yaw: yaw, pfd: pfd, gear: gear, why: why };
+  }
+  function sv(c, ok, half) { return ok === 2 || ok === true ? (half ? '#22d3ee' : '#22c55e') : ok === 1 ? '#22d3ee' : '#f59e0b'; }
+  function draw(o) {
+    var r = o.r, g = function (b) { return b ? '#22c55e' : '#f59e0b'; };
+    var sp = '', i, x;
+    for (i = 1; i <= 5; i++) { x = 60 + (i - 1) * 26; sp += '<rect x="' + (300 - x - 20) + '" y="' + (150 + i * 2) + '" width="20" height="9" rx="2" fill="' + g(r.sp[i]) + '"/><rect x="' + (300 + x) + '" y="' + (150 + i * 2) + '" width="20" height="9" rx="2" fill="' + g(r.sp[i]) + '"/>' + '<text x="' + (300 - x - 10) + '" y="' + (149 + i * 2) + '" fill="#cbd5e1" font-size="9" text-anchor="middle">' + i + '</text><text x="' + (300 + x + 10) + '" y="' + (149 + i * 2) + '" fill="#cbd5e1" font-size="9" text-anchor="middle">' + i + '</text>'; }
+    var sl = sv(0, r.slat), fl = sv(0, r.flap);
+    return '<svg class="svgfc" viewBox="0 0 600 330" role="img" aria-label="Gouvernes disponibles">' +
+      '<rect x="285" y="20" width="30" height="290" rx="15" fill="#334155"/>' +
+      '<polygon points="285,120 60,190 60,205 285,185" fill="#1e293b" stroke="#475569"/><polygon points="315,120 540,190 540,205 315,185" fill="#1e293b" stroke="#475569"/>' +
+      '<line x1="285" y1="118" x2="70" y2="186" stroke="' + sl + '" stroke-width="6"/><line x1="315" y1="118" x2="530" y2="186" stroke="' + sl + '" stroke-width="6"/>' +
+      '<rect x="190" y="178" width="90" height="10" fill="' + fl + '"/><rect x="320" y="178" width="90" height="10" fill="' + fl + '"/>' +
+      '<rect x="70" y="200" width="60" height="9" fill="' + g(r.ail) + '"/><rect x="470" y="200" width="60" height="9" fill="' + g(r.ail) + '"/>' + sp +
+      '<polygon points="285,262 200,288 200,298 285,290" fill="' + (r.thsElec ? '#22c55e' : r.thsMan ? '#22d3ee' : '#f59e0b') + '"/><polygon points="315,262 400,288 400,298 315,290" fill="' + (r.thsElec ? '#22c55e' : r.thsMan ? '#22d3ee' : '#f59e0b') + '"/>' +
+      '<rect x="205" y="298" width="78" height="8" fill="' + g(r.elevL) + '"/><rect x="317" y="298" width="78" height="8" fill="' + g(r.elevR) + '"/>' +
+      '<rect x="296" y="268" width="8" height="52" fill="' + (r.rud ? (r.yd ? '#22c55e' : '#22d3ee') : '#f59e0b') + '"/>' +
+      '<text x="20" y="24" fill="#e2e8f0" font-size="13">Becs ' + (r.slat === 2 ? 'OK' : r.slat ? '½ vitesse' : 'perdus') + ' · Volets ' + (r.flap === 2 ? 'OK' : r.flap ? '½ vitesse' : 'perdus') + '</text>' +
+      '<text x="20" y="44" fill="#e2e8f0" font-size="13">THS ' + (r.thsElec ? 'auto' : r.thsMan ? 'manuel seulement' : 'perdu') + ' · Aérofreins ' + (r.sb ? 'OK' : 'inhibés') + '</text>' +
+      '<text x="20" y="64" fill="#e2e8f0" font-size="13">Direction ' + (r.rud ? (r.yd ? '+ amortisseur' : 'palonniers seuls') : 'perdue') + '</text>' +
+      '<text x="420" y="320" fill="#22c55e" font-size="12">■ dispo</text><text x="480" y="320" fill="#22d3ee" font-size="12">■ dégradé</text><text x="550" y="320" fill="#f59e0b" font-size="12" text-anchor="end"></text><text x="420" y="304" fill="#f59e0b" font-size="12">■ perdu</text></svg>';
+  }
+  function render() {
+    var o = calc(), sc = null;
+    PRE.forEach(function (p) { var ks = Object.keys(F).filter(function (k) { return F[k]; }).sort().join(), ps = p[1].slice().sort().join(); if (ks === ps && p[2]) sc = p[2]; });
+    box.innerHTML = '<p style="margin:0 0 6px;font-size:16px">Mets des éléments en panne et regarde ce qui reste. <b>Devine d’abord</b>, puis vérifie.</p>' +
+      '<div class="xchips">' + L.map(function (k) { return '<button class="chip' + (F[k] ? ' on' : '') + '" data-k="' + k + '">' + LAB[k] + '</button>'; }).join('') + '</div>' +
+      '<div class="xchips"><span style="font:700 14px var(--cond);color:var(--muted);align-self:center">CAS :</span>' + PRE.map(function (p, i) { return '<button class="chip" data-p="' + i + '">' + p[0] + '</button>'; }).join('') + '<button class="chip" data-p="x">Tout OK</button></div>' +
+      '<div class="xp"><div>' + draw(o) + '</div><div><div class="xlaw" style="background:' + o.col + '"><b>' + o.name + '</b><ul>' +
+      '<li>Protections : ' + o.prot + '</li><li>Roulis : ' + o.roll + '</li><li>Lacet : ' + o.yaw + '</li><li>PFD : ' + o.pfd + '</li><li>Train sorti : ' + o.gear + '</li>' + (o.why.length ? '<li>Cause : ' + o.why.join(', ') + '</li>' : '') + '</ul></div>' +
+      (sc ? '<a class="btn" style="margin-top:10px" href="#/sim/' + sc + '">Voler ce cas : ' + esc(SIMNAMES[sc]) + '</a>' : '') + '</div></div>' +
+      '<p style="font-size:13px;color:var(--muted);margin:8px 0 0">Modèle pédagogique simplifié (FCOM DSC-27-10-20, tableau DSC-27-20-20, FCTM PR-AEP-HYD). Combinaisons non couvertes par le tableau FCOM : se référer au FCOM.</p>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-k]'), function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-k'); F[k] = !F[k]; render(); }); });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-p]'), function (b) { b.addEventListener('click', function () { var p = b.getAttribute('data-p'); F = {}; if (p !== 'x') PRE[+p][1].forEach(function (k) { F[k] = true; }); render(); }); });
+  }
+  render();
+}
+function coursStick(box) {
+  var S = { fo: 0, capt: 0, pri: '', t: 0, lat: false, msg: '' };
+  function lights() {
+    var cg = S.pri === 'C' && S.fo, fg = S.pri === 'F' && S.capt, dual = !S.pri && S.fo && S.capt;
+    return '<div class="gls"><div><span class="' + (cg ? 'g' : dual ? 'g bl' : '') + '">CAPT</span><br><span class="r">' + (S.pri === 'F' ? '▶' : '&nbsp;') + '</span><br><small>côté CAPT</small></div>' +
+      '<div><span class="' + (fg ? 'g' : dual ? 'g bl' : '') + '">F/O</span><br><span class="r">' + (S.pri === 'C' ? '◀' : '&nbsp;') + '</span><br><small>côté F/O</small></div></div>';
+  }
+  function render() {
+    box.innerHTML = '<p style="margin:0 0 6px;font-size:16px">Voyants SIDE STICK PRIORITY (auvent). Rejoue la séquence d’une prise de priorité par le commandant.</p>' + lights() +
+      '<div class="saud">' + S.msg + '</div><div class="xchips">' +
+      '<button class="chip" data-a="fo">' + (S.fo ? 'F/O relâche au neutre' : 'F/O tire sur son manche') + '</button>' +
+      '<button class="chip" data-a="capt">' + (S.capt ? 'CAPT relâche son manche' : 'CAPT agit sur son manche') + '</button>' +
+      '<button class="chip" data-a="pri">CAPT : appui maintenu bouton priorité</button><button class="chip" data-a="t">+ 40 s</button><button class="chip" data-a="rel">CAPT relâche le bouton</button><button class="chip" data-a="fopb">F/O : appui bref sur son bouton</button><button class="chip" data-a="r">Recommencer</button></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-a]'), function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-a')); }); });
+  }
+  function act(a) {
+    S.msg = '';
+    if (a === 'fo') { S.fo = !S.fo; if (S.pri === 'C') S.msg = S.fo ? 'Manche F/O hors neutre : voyant vert CAPT allumé.' : 'Manche F/O au neutre : le vert s’éteint, la flèche rouge reste.'; }
+    else if (a === 'capt') S.capt = !S.capt;
+    else if (a === 'pri') { S.pri = 'C'; S.held = true; S.t = 0; S.lat = false; S.msg = '« PRIORITY LEFT »'; }
+    else if (a === 't') { if (S.pri === 'C' && S.held) { S.t += 40; S.lat = true; S.msg = 'Manche F/O verrouillé hors circuit : tu peux relâcher.'; } }
+    else if (a === 'rel') { if (S.pri === 'C' && S.held) { S.held = false; if (!S.lat) { S.pri = ''; S.msg = 'Relâché avant 40 s : priorité perdue, le manche F/O redevient actif.'; } else S.msg = 'Priorité conservée : flèche rouge devant le F/O.'; } }
+    else if (a === 'fopb') { if (S.pri === 'C' && S.lat) { S.pri = ''; S.lat = false; S.msg = 'Appui bref : le manche F/O est réactivé.'; } else if (S.pri === 'C') { S.pri = 'F'; S.msg = '« PRIORITY RIGHT » : le dernier qui appuie prend la priorité.'; } }
+    else if (a === 'r') { S = { fo: 0, capt: 0, pri: '', t: 0, lat: false, msg: '' }; }
+    if (!S.pri && S.fo && S.capt && !S.msg) S.msg = '« DUAL INPUT » — ordres additionnés';
+    render();
+  }
+  render();
+}
+function coursMod(id) {
+  var C = coursData(); if (!C) return coursHome();
+  var P = coursProg();
+  if (id === 'final') {
+    var all = []; C.modules.forEach(function (m) { all = all.concat(m.quiz); }); all.sort(function () { return Math.random() - 0.5; });
+    $app.innerHTML = topbar('Test final · ' + esc(C.titre), { back: '#/cours' }) + '<div class="wrap"><div id="cqz"></div></div>';
+    coursQuiz(document.getElementById('cqz'), all, 'final', function (ok, n) { P.final = { ok: ok, n: n }; LS.set('cfc', P); document.getElementById('cqend').innerHTML = '<div class="eres ' + (ok >= n * 0.8 ? 'ok' : 'hi') + '"><b class="big">' + ok + ' / ' + n + '</b>' + (ok >= n * 0.8 ? 'Réussi.' : 'À revoir : refais les modules où tu as raté une question.') + '</div>'; });
+    return;
+  }
+  var mi = -1; C.modules.forEach(function (m, i) { if (m.id === id) mi = i; }); if (mi < 0) return coursHome();
+  var m = C.modules[mi], nx = C.modules[mi + 1];
+  var wid = m.widget === 'cards' ? '<div class="flip">' + m.cards.map(function (c, i) { return '<button data-c="' + i + '">' + c[0] + '</button>'; }).join('') + '</div><p style="font-size:14px;color:var(--muted);margin:8px 0 0">Réponds dans ta tête, puis touche la carte.</p>'
+    : m.widget === 'ladder' ? '<div class="lad">' + m.ladder.map(function (l, i) { return '<button data-l="' + i + '" style="background:' + l[1] + '">' + esc(l[0]) + '</button><div class="det" id="lad' + i + '" hidden><b>Commandes :</b> ' + esc(l[2]) + '<br><b>Protections :</b> ' + esc(l[3]) + '<br><b>PFD :</b> ' + esc(l[4]) + '<br><b>Exemples :</b> ' + esc(l[5]) + '</div>'; }).join('') + '</div><p style="font-size:14px;color:var(--muted)">Touche chaque niveau. Source : FCOM DSC-27-20-20.</p>'
+    : m.widget === 'diff' ? '<p style="font-size:16px;margin:0 0 8px">Ce que le CBT générique A320 enseigne, et ce que dit la documentation de nos A321.</p><div style="overflow-x:auto"><table class="cvs"><tr><th>Sujet</th><th>CBT (A320-214)</th><th>⚠ A321 C-GEZX</th><th>Réf.</th></tr>' + m.diff.map(function (d) { return '<tr><td><b>' + esc(d[0]) + '</b></td><td class="o">' + esc(d[1]) + '</td><td class="n">' + esc(d[2]) + '</td><td style="font-size:13px;color:var(--muted)">' + esc(d[3]) + '</td></tr>'; }).join('') + '</table></div>'
+    : '<div id="cwid"></div>';
+  $app.innerHTML = topbar((mi + 1) + ' · ' + esc(m.titre), { back: '#/cours' }) + '<div class="wrap">' +
+    '<div class="cobj"><b>Objectif · ' + m.min + ' min</b><br>' + m.but + '</div>' +
+    '<div class="panel"><h3>L’essentiel</h3><ul class="cpts">' + m.pts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p style="font-size:13px;color:var(--muted);margin:8px 0 0">' + esc(m.refs) + '</p></div>' +
+    '<div class="panel"><h3>' + ({ archi: 'Explorateur de pannes', stick: 'Simulateur de priorité', cards: 'Cartes de rappel', ladder: 'Échelle des lois', diff: 'CBT A320 vs nos A321' }[m.widget] || 'Manipulation') + '</h3>' + wid + '</div>' +
+    (m.sim && m.sim.length ? '<div class="panel"><h3>Dans le Cockpit ECAM</h3><p style="margin:0 0 8px;font-size:16px">Fais la panne, applique l’ECAM, lis le STATUS, puis reviens ici.</p><div class="xchips">' + m.sim.map(function (k) { return '<a class="chip" href="#/sim/' + k + '">' + esc(SIMNAMES[k] || k) + '</a>'; }).join('') + '</div></div>' : '') +
+    '<div class="panel"><h3>Test du module</h3><div id="cqz"></div></div>' +
+    '<div class="qact" style="display:flex;gap:10px">' + (nx ? '<a class="btn" href="#/cours/' + nx.id + '">Module suivant</a>' : '<a class="btn" href="#/cours/final">Test final</a>') + '<a class="btn alt" href="#/cours">Plan du cours</a></div></div>';
+  if (m.widget === 'archi') coursArchi(document.getElementById('cwid'));
+  if (m.widget === 'stick') coursStick(document.getElementById('cwid'));
+  Array.prototype.forEach.call(document.querySelectorAll('[data-c]'), function (b) { b.addEventListener('click', function () { var c = m.cards[+b.getAttribute('data-c')], on = b.classList.toggle('on'); b.innerHTML = on ? c[1] : c[0]; }); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-l]'), function (b) { b.addEventListener('click', function () { var d = document.getElementById('lad' + b.getAttribute('data-l')); d.hidden = !d.hidden; }); });
+  coursQuiz(document.getElementById('cqz'), m.quiz, m.id, function (ok, n) { P[m.id] = { done: true, ok: ok, n: n }; LS.set('cfc', P); document.getElementById('cqend').innerHTML = '<div class="eres ' + (ok === n ? 'ok' : 'hi') + '"><b class="big">' + ok + ' / ' + n + '</b>' + (ok === n ? 'Module validé.' : 'Module noté comme fait : relis les explications des réponses ratées.') + '</div>'; });
+}
 /* ---------- Énergie & anticipation ---------- */
 // modèle volontairement simple (règles de pouce FSF/FCTM) : 3 NM par 1 000 ft (3°), décélération en palier jusqu'à S à 10 kt/NM (20 avec speedbrakes),
 // puis approche décélérée : CONF 1/S au FDP, S → VAPP sur le glide (FCTM PR-NP-SOP-190-CONF-A)
