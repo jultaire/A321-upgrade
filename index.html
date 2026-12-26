@@ -291,7 +291,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '5a0c75bfcb';
+var ITER = 310000, VERSION = 'f7cfa221cc';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -578,7 +578,7 @@ function home() {
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#64748b,#334155)" href="#/archive"><b>Archive</b><span>Command Course et ses quiz · toujours consultables</span></a>';
   var rec = LS.get('recent', []).filter(function (c) { return D.fiches[c]; });
   var dk = document.documentElement.classList.contains('dark');
-  $app.innerHTML = topbar('A321 Captain Upgrade', { right: '<button class="ib" id="themeb" aria-label="Mode nuit">' + (dk ? ICON.sun : ICON.moon) + '</button>' }) + '<div class="wrap"><a class="search" href="#/search">' + ICON.search + '<input readonly placeholder="Rechercher : VLE, MedLink, 1,25 %…"></a>' +
+  $app.innerHTML = topbar('A321 Captain Upgrade', { right: '<button class="ib" id="themeb" aria-label="Mode nuit">' + (dk ? ICON.sun : ICON.moon) + '</button>' }) + '<div class="wrap"><a class="search" href="#/search">' + ICON.search + '<input readonly placeholder="Rechercher partout : VLE, MedLink, 1,25 %…"></a>' +
     '<div class="tiles">' + tiles + '</div>' + (rec.length ? '<h2 class="lab">Récemment consultées</h2>' + rec.map(ficheRow).join('') : '') +
     '<p style="text-align:center;color:#4a5d78;font-size:14px;margin-top:24px">Aide-mémoire non officiel — contenu du ' + esc(D.built) + ' · v' + VERSION + '<br>Vérifier l’effectivité et les publications applicables.</p></div>';
   document.getElementById('themeb').addEventListener('click', function () {
@@ -722,14 +722,51 @@ function linkify(root, self) {
     t.parentNode.replaceChild(frag, t);
   });
 }
-var SQ = '', SCOPE = '';
+var SQ = '', SCOPE = '', XIDX = null;
+var QSKIP = { fa321: 1, fcmd: 1, fmx: 1, fetlb: 1, fprep: 1, seqq: 1, ccmock: 1 };   // paquets générés depuis les fiches ou tirages : déjà couverts par les fiches
+function stripH(x) { return String(x || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim(); }
+function archColls() { var a = {}; D.colls.forEach(function (c) { if (c.arch) a[c.id] = 1; }); return a; }
+function buildXIdx() {
+  var X = [], seen = {};
+  function add(type, title, sub, text, href) { X.push({ type: type, title: title, sub: sub, text: text, href: href, n: norm(title + ' ' + sub + ' ' + text).replace(/\s+/g, ' '), nt: norm(title) }); }
+  D.decks.forEach(function (d) {
+    if (d.arch || QSKIP[d.id]) return;
+    d.cards.forEach(function (c) {
+      if (seen[c.id]) return; seen[c.id] = 1;
+      var q = stripH(c.q), an = stripH(c.a); if (!q) return;
+      add('q', q, d.name + (c.ctx ? ' · ' + stripH(c.ctx) : ''), an, '#/quiz/' + d.id);
+    });
+  });
+  if (D.energie && D.energie.html) {
+    var tmp = document.createElement('div'); tmp.innerHTML = D.energie.html;
+    Array.prototype.forEach.call(tmp.querySelectorAll('details'), function (dt) {
+      var sec = stripH((dt.querySelector('summary') || {}).innerHTML || '');
+      Array.prototype.forEach.call(dt.querySelectorAll('li'), function (li) { var t = stripH(li.innerHTML); add('e', sec, 'Énergie & anticipation', t, '#/energie'); });
+    });
+  }
+  var C = D.cours && D.cours.fctl;
+  if (C) C.modules.forEach(function (m, i) {
+    var t = (i + 1) + ' · ' + m.titre, h = '#/cours/' + m.id;
+    m.pts.forEach(function (x) { add('c', t, 'Cours interactif · ' + C.titre, stripH(x), h); });
+    (m.cards || []).forEach(function (x) { add('c', t, 'Cours interactif · carte', x[0] + ' — ' + x[1], h); });
+    (m.diff || []).forEach(function (x) { add('c', t, 'Cours interactif · CBT vs A321', x[0] + ' : CBT ' + x[1] + ' — A321 ' + x[2], h); });
+    m.quiz.forEach(function (x) { add('c', t, 'Cours interactif · test', stripH(x.q) + ' — ' + stripH(x.o[x.a]), h); });
+  });
+  return X;
+}
+function snipHi(t, q) {
+  var nt = norm(t), p = nt.indexOf(q), a = Math.max(0, p - 60), snip = (a > 0 ? '…' : '') + t.slice(a, a + 180) + (t.length > a + 180 ? '…' : '');
+  var hs = esc(snip), ns = norm(hs), k = ns.indexOf(q);
+  if (k >= 0 && q.length > 1) hs = hs.slice(0, k) + '<mark>' + hs.slice(k, k + q.length) + '</mark>' + hs.slice(k + q.length);
+  return p >= 0 ? hs : esc(t.slice(0, 160)) + (t.length > 160 ? '…' : '');
+}
 var SCOPES = { nat: { label: 'NAT', back: '#/c/nat', ex: '« RCL », « SLOP », « 7600 », « H5420 », « TMI »', test: function (code) { var f = D.fiches[code]; return !!f && f.coll === 'nat'; } }, sim: { label: 'SIMULATEUR', back: '#/c/prep', ex: '« RAT », « TLIM », « BRACE », « 17,5 », « TESTRA »', test: function (code) { var f = D.fiches[code]; return !!f && f.coll === 'prep' && /^(sim|bm|ccq)/.test(f.sec); } } };
 function search(scope) {
   SCOPE = SCOPES[scope] ? scope : '';
   var sc = SCOPES[SCOPE];
   $app.innerHTML = topbar(sc ? 'Recherche · ' + sc.label : 'Recherche', { back: sc ? sc.back : '#/', home: false }) + '<div class="wrap"><div class="search">' + ICON.search +
-    '<input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="' + (sc ? 'Chercher dans ' + sc.label + '…' : 'Mot, valeur, sigle…') + '" value="' + esc(SQ) + '"></div>' +
-    '<div class="scope"><a href="#/search"' + (sc ? '' : ' class="on"') + '>Toutes les fiches</a>' + Object.keys(SCOPES).map(function (k) { return '<a href="#/search/' + k + '"' + (SCOPE === k ? ' class="on"' : '') + '>' + esc(SCOPES[k].label) + '</a>'; }).join('') + '</div>' +
+    '<input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="' + (sc ? 'Chercher dans ' + sc.label + '…' : 'Fiches, quiz, cours, outils…') + '" value="' + esc(SQ) + '"></div>' +
+    '<div class="scope"><a href="#/search"' + (sc ? '' : ' class="on"') + '>Tout (sauf archives)</a>' + Object.keys(SCOPES).map(function (k) { return '<a href="#/search/' + k + '"' + (SCOPE === k ? ' class="on"' : '') + '>' + esc(SCOPES[k].label) + '</a>'; }).join('') + '</div>' +
     '<div id="sr" style="margin-top:12px"></div></div>';
   var inp = document.getElementById('sq');
   inp.addEventListener('input', function () { SQ = inp.value; runSearch(); });
@@ -741,14 +778,25 @@ function runSearch() {
   if (q.length < 2) { out.innerHTML = '<div class="empty">Tape au moins 2 caractères.<br>Exemples : ' + (sc ? sc.ex : '« VLE », « medlink », « ACK RLS », « 1,25 », « TESTRA »') + '.</div>'; return; }
   q = q.replace(/\s+/g, ' ');
   var terms = q.indexOf(' ') > 0 ? [q] : [q], hits = [];
+  var AC = sc ? {} : archColls();
   IDX.forEach(function (e) {
     if (sc && !sc.test(e.code)) return;
+    if (!sc && AC[(D.fiches[e.code] || {}).coll]) return;
     if (e.n.indexOf(q) < 0) return;
-    var sc = 0; terms.forEach(function (t) { if (e.nt.indexOf(t) >= 0) sc += 3; }); hits.push([sc, e]);
+    var pts = 0; terms.forEach(function (t) { if (e.nt.indexOf(t) >= 0) pts += 3; }); hits.push([pts, e]);
   });
   hits.sort(function (a, b) { return b[0] - a[0]; });
-  if (!hits.length) { out.innerHTML = '<div class="empty">Aucun résultat.</div>'; return; }
-  out.innerHTML = '<p style="margin:0 2px 8px;color:#4a5d78;font-size:16px">' + hits.length + ' résultat(s)</p>' + hits.slice(0, 80).map(function (h) {
+  var xh = { q: [], e: [], c: [] };
+  if (!sc) { if (!XIDX) XIDX = buildXIdx(); XIDX.forEach(function (e) { if (e.n.indexOf(q) >= 0) xh[e.type].push([e.nt.indexOf(q) >= 0 ? 3 : 0, e]); }); ['q', 'e', 'c'].forEach(function (k) { xh[k].sort(function (a, b) { return b[0] - a[0]; }); }); }
+  var nx = xh.q.length + xh.e.length + xh.c.length;
+  if (!hits.length && !nx) { out.innerHTML = '<div class="empty">Aucun résultat' + (sc ? '' : ' (les archives ne sont pas incluses)') + '.</div>'; return; }
+  function grp(lab, n) { return '<h2 class="lab" style="margin-top:14px">' + lab + ' · ' + n + '</h2>'; }
+  function xres(list, max) {
+    return list.slice(0, max).map(function (h) { var e = h[1]; return '<a class="res" href="' + e.href + '"><div class="h"><span>' + esc(e.type === 'q' ? 'Question' : e.title) + '</span></div><div class="st">' + esc(e.sub) + '</div>' +
+      (e.type === 'q' ? '<p>' + snipHi(e.title, q) + '</p><p style="font-size:16px;color:#166534">' + snipHi(e.text, q) + '</p>' : '<p>' + snipHi(e.text, q) + '</p>') + '</a>'; }).join('') + (list.length > max ? '<p style="color:#4a5d78;font-size:15px;margin:0 2px 8px">… ' + (list.length - max) + ' autre(s) : précise ta recherche.</p>' : '');
+  }
+  var extra = sc ? '' : (xh.c.length ? grp('Cours interactif', xh.c.length) + xres(xh.c, 15) : '') + (xh.e.length ? grp('Énergie & anticipation', xh.e.length) + xres(xh.e, 15) : '') + (xh.q.length ? grp('Questions de quiz', xh.q.length) + xres(xh.q, 30) : '');
+  out.innerHTML = (sc ? '<p style="margin:0 2px 8px;color:#4a5d78;font-size:16px">' + hits.length + ' résultat(s)</p>' : '<p style="margin:0 2px 8px;color:#4a5d78;font-size:16px">' + (hits.length + nx) + ' résultat(s) · archives exclues</p>' + (hits.length ? grp('Fiches', hits.length) : '')) + hits.slice(0, 60).map(function (h) {
     var e = h[1], f = D.fiches[e.code], t = e.text, nt = norm(t), p = nt.indexOf(terms[0]);
     var a = Math.max(0, p - 60), snip = (a > 0 ? '…' : '') + t.slice(a, a + 180) + (t.length > a + 180 ? '…' : '');
     var hs = esc(snip);
@@ -758,7 +806,7 @@ function runSearch() {
     });
     return '<a class="res" href="#/f/' + encodeURIComponent(e.code) + '/' + e.sid + '?q=' + encodeURIComponent(SQ.trim()) + '"><div class="h"><b>' + esc(e.code) + '</b><span>' + esc(f.title) + '</span></div>' +
       '<div class="st">' + esc(e.st) + '</div>' + (p >= 0 ? '<p>' + hs + '</p>' : '') + '</a>';
-  }).join('');
+  }).join('') + (hits.length > 60 ? '<p style="color:#4a5d78;font-size:15px;margin:0 2px 8px">… ' + (hits.length - 60) + ' autre(s) fiche(s) : précise ta recherche.</p>' : '') + extra;
 }
 function favs() {
   var fv = LS.get('fav', []).filter(function (c) { return D.fiches[c]; });
