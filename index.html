@@ -280,18 +280,36 @@ a.xref { color: #1d5fa8; text-decoration: underline; text-underline-offset: 2px;
 .gls { display: flex; gap: 12px; justify-content: center; margin: 10px 0; } .gls div { width: 120px; text-align: center; background: #10161d; border-radius: 10px; padding: 8px; color: #6b7280; font: 800 15px var(--cond); }
 .gls .g { color: #22c55e; text-shadow: 0 0 6px #22c55e; } .gls .r { color: #ef4444; font-size: 26px; line-height: 1; } .gls .bl { animation: cblink .6s steps(2) infinite; } @keyframes cblink { 50% { opacity: .15; } }
 .saud { text-align: center; font: 800 18px var(--cond); color: #b45309; min-height: 24px; }
+.svgfu { width: 100%; height: auto; background: #0b1726; border-radius: 14px; display: block; }
+.fpul { animation: cblink 1s steps(2) infinite; }
+.fgrid { display: grid; grid-template-columns: 1fr; gap: 10px; } @media (min-width: 760px) { .fgrid { grid-template-columns: 1.35fr 1fr; } }
+.fewd { background: #0b1726; border-radius: 14px; padding: 10px; color: #e2e8f0; font: 600 14px/1.35 ui-monospace, Menlo, monospace; min-height: 120px; display: flex; gap: 10px; }
+.fmc { flex: none; width: 64px; height: 50px; border-radius: 6px; background: #1f2937; color: #4b3b16; font: 800 11px/1.2 var(--cond); display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; border: 2px solid #374151; }
+.fmc.on { color: #fbbf24; background: #3b2a05; border-color: #f59e0b; box-shadow: 0 0 10px #f59e0b; animation: cblink .7s steps(2) infinite; }
+.fal { flex: 1; max-height: 260px; overflow: auto; } .fa { margin-bottom: 6px; } .fa b.a { color: #f59e0b; } .fa b.r { color: #ef4444; }
+.fl { padding-left: 8px; } .fl.c { color: #22d3ee; } .fl.c span, .fl.d span { float: right; } .fl.d { color: #64748b; } .fl.w { color: #e2e8f0; } .fl.g { color: #22c55e; padding-left: 0; }
+.fpan { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; background: #4b5563; border-radius: 14px; padding: 10px; margin-top: 10px; }
+.fgr { text-align: center; } .fgr small { display: block; font: 800 12px var(--cond); color: #f8fafc; letter-spacing: .05em; margin-bottom: 4px; } .fgr > div { display: flex; gap: 6px; justify-content: center; }
+.fpb { width: 66px; border: 0; border-radius: 6px; background: #111827; padding: 4px 3px; color: #e5e7eb; cursor: pointer; box-shadow: inset 0 -3px 0 #000; }
+.fpb .ft { display: block; font: 800 10px/1.1 var(--cond); color: #f8fafc; min-height: 22px; }
+.fpb .fb { display: block; border: 1px solid #374151; border-radius: 3px; } .fpb .fb i { display: block; font: 800 11px/16px var(--cond); font-style: normal; color: #1f2937; }
+.fpb i.am { color: #f59e0b; text-shadow: 0 0 4px #f59e0b; } .fpb i.gn { color: #22c55e; text-shadow: 0 0 4px #22c55e; } .fpb i.wt { color: #f8fafc; text-shadow: 0 0 4px #fff; }
+.fpan2 { background: #374151; } .fsw { border: 0; border-radius: 8px; background: #111827; color: #f8fafc; font: 800 12px var(--cond); padding: 6px 10px; cursor: pointer; } .fsw b { display: block; font-size: 15px; color: #9ca3af; } .fsw b.on { color: #22c55e; }
+.fbar, .fctl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .fbar .chip, .fctl .chip { font-size: 15px; padding: 7px 10px; }
+.fbrief { background: #eef5fd; border-radius: 12px; padding: 10px 12px; font-size: 16px; line-height: 1.4; margin-bottom: 8px; } .fbrief small { color: var(--muted); }
+.flog { font: 500 13px/1.4 ui-monospace, Menlo, monospace; color: #475569; margin-top: 6px; } .flog .g { color: #15803d; } .flog .a { color: #b45309; } .flog .r { color: #b91c1c; }
 html.dark, html.dark body { background: #0e1726; }
 html.dark #app { filter: invert(1) hue-rotate(180deg); }
 html.dark #app img, html.dark #app .top, html.dark #app .tile, html.dark #app .deck, html.dark #app .login, html.dark #app .btn:not(.alt), html.dark #app .sec > header, html.dark #app .pill, html.dark #app .qlinks a, html.dark #app .mytrk .sts button.on { filter: invert(1) hue-rotate(180deg); }
 html.dark #app .top img, html.dark #app .tile img, html.dark #app .login .btn { filter: none; }
-html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app .gls, html.dark #app .xlaw, html.dark #app .lad button { filter: invert(1) hue-rotate(180deg); }   /* simulateur ECAM : garder les vraies couleurs du cockpit en mode sombre */
+html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app .svgfu, html.dark #app .fewd, html.dark #app .fpan, html.dark #app .gls, html.dark #app .xlaw, html.dark #app .lad button { filter: invert(1) hue-rotate(180deg); }   /* simulateur ECAM : garder les vraies couleurs du cockpit en mode sombre */
 </style>
 </head>
 <body>
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'f7cfa221cc';
+var ITER = 310000, VERSION = '640df02e7f';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -406,6 +424,7 @@ function login(blob) {
 var FICHE_ORDER = [], SEC = {};
 function ready(d) {
   D = d; FICHE_ORDER = []; IDX = [];
+  if (d.code && !window.fuelSimWidget) { var sc = document.createElement('script'); sc.textContent = d.code; document.head.appendChild(sc); }   // code des cours (chiffré avec les données)
   d.colls.forEach(function (c) { c.sections.forEach(function (s) { SEC[c.id + '/' + s.id] = s; s.codes.forEach(function (code) { FICHE_ORDER.push(code); }); }); });
   Object.keys(d.fiches).forEach(function (code) {
     var f = d.fiches[code];
@@ -456,7 +475,7 @@ function renderRoute() {
   if (h[0] === 'rapport') return rapport();
   if (h[0] === 'jour') return jourView();
   if (h[0] === 'energie') return energieView();
-  if (h[0] === 'cours') return h[1] ? coursMod(h[1]) : coursHome();
+  if (h[0] === 'cours') { var CS = D.cours || {}; if (!h[1]) return coursList(); if (CS[h[1]]) return h[2] ? coursMod(h[1], h[2]) : coursHome(h[1]); return coursMod('fctl', h[1]); }
   home();
 }
 function ficheRow(code) {
@@ -571,7 +590,7 @@ function home() {
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)" href="#/mem"><b>Memory Items</b><span>Apprendre chaque [MEM] et les actions du commandant, puis réciter</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#065f46,#0b2a55)" href="#/rapport"><b>Rapport express</b><span>Dicter un Pilot Report ou un Safety Report · copier dans Icarus · aviser l’ALPA</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#1e3a8a,#7c3aed)" href="#/jour"><b>Jour de vol</b><span>Heure de réveil et de départ · trafic en direct · sommeil, sieste, décalage</span></a>';
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#7c3aed,#0b2a55)" href="#/cours"><b>Cours interactif · démo</b><span>Flight Controls : le CBT Pelesys repensé pour nos A321 — manipuler, tester, voler</span></a>';
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#7c3aed,#0b2a55)" href="#/cours"><b>Cours interactifs · démo</b><span>Flight Controls et Fuel : les CBT Pelesys repensés pour nos A321 — manipuler, tester, voler</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#0f766e,#0b2a55)" href="#/energie"><b>Énergie & anticipation</b><span>Vecteurs · profil · décélération · configuration · drills de calcul mental</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · séquence · rappel des fiches</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/fav"><b>Favoris</b><span>' + LS.get('fav', []).length + ' fiche(s) marquée(s) ★</span></a>';
@@ -744,13 +763,16 @@ function buildXIdx() {
       Array.prototype.forEach.call(dt.querySelectorAll('li'), function (li) { var t = stripH(li.innerHTML); add('e', sec, 'Énergie & anticipation', t, '#/energie'); });
     });
   }
-  var C = D.cours && D.cours.fctl;
-  if (C) C.modules.forEach(function (m, i) {
-    var t = (i + 1) + ' · ' + m.titre, h = '#/cours/' + m.id;
+  Object.keys(D.cours || {}).forEach(function (cid) { var C = D.cours[cid];
+  C.modules.forEach(function (m, i) {
+    var t = C.titre + ' · ' + (i + 1) + ' · ' + m.titre, h = '#/cours/' + cid + '/' + m.id;
     m.pts.forEach(function (x) { add('c', t, 'Cours interactif · ' + C.titre, stripH(x), h); });
     (m.cards || []).forEach(function (x) { add('c', t, 'Cours interactif · carte', x[0] + ' — ' + x[1], h); });
     (m.diff || []).forEach(function (x) { add('c', t, 'Cours interactif · CBT vs A321', x[0] + ' : CBT ' + x[1] + ' — A321 ' + x[2], h); });
     m.quiz.forEach(function (x) { add('c', t, 'Cours interactif · test', stripH(x.q) + ' — ' + stripH(x.o[x.a]), h); });
+  });
+  (C.lex || []).forEach(function (x) { add('c', C.titre + ' · lexique', 'Cours interactif · lexique', x[0] + ' — ' + x[1], '#/cours/' + cid + '/lex'); });
+  (C.tf || []).forEach(function (x) { add('c', C.titre + ' · vrai ou faux', 'Cours interactif · C-GEZX', x[0] + ' — ' + x[2], '#/cours/' + cid + '/avion'); });
   });
   return X;
 }
@@ -1221,23 +1243,32 @@ function jvParse(txt) {
 function jvBlk(ms) { var m = Math.round(ms / 60000); return Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + m % 60; }
 /* ---------- Cours interactif (démo Flight Controls) ---------- */
 var SIMNAMES = { elac: '17 · ELAC 1+2 FAULT', elev: '18 · L+R ELEV FAULT', stab: '19 · STABILIZER JAM', gy: '4 · HYD G+Y SYS LO PR', flaps: 'T3 · FLAPS LOCKED', slats: 'T4 · SLATS LOCKED' };
-function coursData() { return (D.cours || {}).fctl; }
-function coursProg() { return LS.get('cfc', {}); }
-function coursHome() {
-  var C = coursData(); if (!C) { $app.innerHTML = topbar('Cours interactif', { back: '#/' }) + '<div class="wrap"><p>Contenu non chargé.</p></div>'; return; }
-  var P = coursProg(), n = C.modules.length, done = C.modules.filter(function (m) { return P[m.id] && P[m.id].done; }).length, tot = 0;
+function coursData(cid) { return (D.cours || {})[cid || 'fctl']; }
+function coursKey(cid) { return cid === 'fctl' ? 'cfc' : 'cp_' + cid; }
+function coursProg(cid) { return LS.get(coursKey(cid || 'fctl'), {}); }
+function coursList() {
+  var CS = D.cours || {}, ids = Object.keys(CS);
+  $app.innerHTML = topbar('Cours interactifs · démo', { back: '#/' }) + '<div class="wrap">' +
+    '<div class="note"><b>Démo.</b> Les cours CBT annuels (CAE Pelesys) repensés : modules courts, manipulations, cas concrets, tests expliqués. Contenu vérifié et corrigé pour nos A321 (C-GEZX).</div>' +
+    ids.map(function (cid) { var C = CS[cid], P = coursProg(cid), done = C.modules.filter(function (m) { return P[m.id] && P[m.id].done; }).length, tot = C.modules.reduce(function (a, m) { return a + m.min; }, 0);
+      return '<a class="cm' + (done === C.modules.length ? ' done' : '') + '" href="#/cours/' + cid + '"><b>' + esc(C.titre) + '</b><span>' + esc(C.sub || '') + '</span><span>' + C.modules.length + ' modules · ~' + tot + ' min · ' + done + '/' + C.modules.length + ' faits</span><div class="cbar"><i style="width:' + Math.round(100 * done / C.modules.length) + '%"></i></div></a>'; }).join('') +
+    '<p style="font-size:14px;color:var(--muted);margin-top:14px">Outil d’étude personnel — non approuvé. La documentation Air Transat fait foi.</p></div>';
+}
+function coursHome(cid) {
+  cid = cid || 'fctl'; var C = coursData(cid); if (!C) { $app.innerHTML = topbar('Cours interactif', { back: '#/' }) + '<div class="wrap"><p>Contenu non chargé.</p></div>'; return; }
+  var P = coursProg(cid), n = C.modules.length, done = C.modules.filter(function (m) { return P[m.id] && P[m.id].done; }).length, tot = 0;
   C.modules.forEach(function (m) { tot += m.min; });
-  $app.innerHTML = topbar('Cours interactif · ' + esc(C.titre), { back: '#/' }) + '<div class="wrap">' +
-    '<div class="note"><b>Démo.</b> Le même cours que le CBT annuel, repensé : 7 modules courts, chacun avec l’essentiel, une manipulation, un cas réel et un test expliqué. Contenu vérifié et corrigé pour nos A321 (C-GEZX).</div>' +
+  $app.innerHTML = topbar('Cours interactif · ' + esc(C.titre), { back: '#/cours' }) + '<div class="wrap">' +
+    '<div class="note"><b>Démo.</b> Le même cours que le CBT annuel, repensé : ' + n + ' modules courts, chacun avec l’essentiel, une manipulation, un cas réel et un test expliqué. Contenu vérifié et corrigé pour nos A321 (C-GEZX).</div>' +
     '<div class="panel"><table class="cvs"><tr><th></th><th>CBT actuel</th><th>Cours interactif</th></tr>' +
-    '<tr><td>Format</td><td class="o">160 diapositives à faire défiler</td><td class="n">7 modules de 5 à 10 min (~' + tot + ' min)</td></tr>' +
-    '<tr><td>Avion</td><td class="o">A320-214 générique</td><td class="n">A321 C-GEZX : écarts signalés ⚠</td></tr>' +
-    '<tr><td>Apprentissage</td><td class="o">Lecture passive, même contenu chaque année</td><td class="n">Explorateur de pannes, cartes, cas concrets, lien vers le Cockpit ECAM</td></tr>' +
+    '<tr><td>Format</td><td class="o">' + C.slides + ' diapositives à faire défiler</td><td class="n">' + n + ' modules de 5 à 12 min (~' + tot + ' min)</td></tr>' +
+    '<tr><td>Avion</td><td class="o">' + esc(C.cbt) + '</td><td class="n">A321 C-GEZX : écarts signalés ⚠</td></tr>' +
+    '<tr><td>Apprentissage</td><td class="o">Lecture passive, même contenu chaque année</td><td class="n">' + esc(C.how) + '</td></tr>' +
     '<tr><td>Vérification</td><td class="o">Complété = vu</td><td class="n">Test par module avec explications et références</td></tr></table></div>' +
     '<h2 class="lab">Progression · ' + done + '/' + n + '</h2><div class="cbar"><i style="width:' + Math.round(100 * done / n) + '%"></i></div>' +
-    C.modules.map(function (m, i) { var p = P[m.id]; return '<a class="cm' + (p && p.done ? ' done' : '') + '" href="#/cours/' + m.id + '"><b>' + (i + 1) + ' · ' + esc(m.titre) + '</b><span>' + m.min + ' min' + (p && p.done ? ' · test ' + p.ok + '/' + p.n : '') + (m.sim && m.sim.length ? ' · Cockpit ECAM' : '') + '</span></a>'; }).join('') +
-    '<a class="cm" href="#/cours/final" style="border-color:#7c3aed"><b>Test final</b><span>' + C.modules.reduce(function (a, m) { return a + m.quiz.length; }, 0) + ' questions mélangées' + (P.final ? ' · dernier score ' + P.final.ok + '/' + P.final.n : '') + '</span></a>' +
-    '<p style="font-size:14px;color:var(--muted);margin-top:14px">Source : ' + esc(C.source) + ', réécrit en français. Référence : ' + esc(C.avion) + ', FCTM, QRH, CCQ A320/A330. Non inclus dans la démo : la leçon « Normal Procedures » du CBT.<br>Outil d’étude personnel — non approuvé. La documentation Air Transat fait foi.</p></div>';
+    C.modules.map(function (m, i) { var p = P[m.id]; return '<a class="cm' + (p && p.done ? ' done' : '') + '" href="#/cours/' + cid + '/' + m.id + '"><b>' + (i + 1) + ' · ' + esc(m.titre) + '</b><span>' + m.min + ' min' + (p && p.done ? ' · test ' + p.ok + '/' + p.n : '') + (m.sim && m.sim.length ? ' · Cockpit ECAM' : '') + (m.missions ? ' · simulateur carburant' : '') + '</span></a>'; }).join('') +
+    '<a class="cm" href="#/cours/' + cid + '/final" style="border-color:#7c3aed"><b>Test final</b><span>' + C.modules.reduce(function (a, m) { return a + m.quiz.length; }, 0) + ' questions mélangées' + (P.final ? ' · dernier score ' + P.final.ok + '/' + P.final.n : '') + '</span></a>' +
+    '<p style="font-size:14px;color:var(--muted);margin-top:14px">Source : ' + esc(C.source) + ', réécrit en français. Référence : ' + esc(C.avion) + ', FCTM, QRH, CCQ A320/A330.' + (C.note ? ' ' + esc(C.note) : '') + '<br>Outil d’étude personnel — non approuvé. La documentation Air Transat fait foi.</p></div>';
 }
 function coursQuiz(box, qs, key, onEnd) {
   var res = {}, n = qs.length;
@@ -1359,33 +1390,42 @@ function coursStick(box) {
   }
   render();
 }
-function coursMod(id) {
-  var C = coursData(); if (!C) return coursHome();
-  var P = coursProg();
+function coursMod(cid, id) {
+  var C = coursData(cid); if (!C) return coursList();
+  var P = coursProg(cid), PK = coursKey(cid), base = '#/cours/' + cid;
   if (id === 'final') {
     var all = []; C.modules.forEach(function (m) { all = all.concat(m.quiz); }); all.sort(function () { return Math.random() - 0.5; });
-    $app.innerHTML = topbar('Test final · ' + esc(C.titre), { back: '#/cours' }) + '<div class="wrap"><div id="cqz"></div></div>';
-    coursQuiz(document.getElementById('cqz'), all, 'final', function (ok, n) { P.final = { ok: ok, n: n }; LS.set('cfc', P); document.getElementById('cqend').innerHTML = '<div class="eres ' + (ok >= n * 0.8 ? 'ok' : 'hi') + '"><b class="big">' + ok + ' / ' + n + '</b>' + (ok >= n * 0.8 ? 'Réussi.' : 'À revoir : refais les modules où tu as raté une question.') + '</div>'; });
+    $app.innerHTML = topbar('Test final · ' + esc(C.titre), { back: base }) + '<div class="wrap"><div id="cqz"></div></div>';
+    coursQuiz(document.getElementById('cqz'), all, 'final', function (ok, n) { P.final = { ok: ok, n: n }; LS.set(PK, P); document.getElementById('cqend').innerHTML = '<div class="eres ' + (ok >= n * 0.8 ? 'ok' : 'hi') + '"><b class="big">' + ok + ' / ' + n + '</b>' + (ok >= n * 0.8 ? 'Réussi.' : 'À revoir : refais les modules où tu as raté une question.') + '</div>'; });
     return;
   }
-  var mi = -1; C.modules.forEach(function (m, i) { if (m.id === id) mi = i; }); if (mi < 0) return coursHome();
+  var mi = -1; C.modules.forEach(function (m, i) { if (m.id === id) mi = i; }); if (mi < 0) return coursHome(cid);
   var m = C.modules[mi], nx = C.modules[mi + 1];
   var wid = m.widget === 'cards' ? '<div class="flip">' + m.cards.map(function (c, i) { return '<button data-c="' + i + '">' + c[0] + '</button>'; }).join('') + '</div><p style="font-size:14px;color:var(--muted);margin:8px 0 0">Réponds dans ta tête, puis touche la carte.</p>'
     : m.widget === 'ladder' ? '<div class="lad">' + m.ladder.map(function (l, i) { return '<button data-l="' + i + '" style="background:' + l[1] + '">' + esc(l[0]) + '</button><div class="det" id="lad' + i + '" hidden><b>Commandes :</b> ' + esc(l[2]) + '<br><b>Protections :</b> ' + esc(l[3]) + '<br><b>PFD :</b> ' + esc(l[4]) + '<br><b>Exemples :</b> ' + esc(l[5]) + '</div>'; }).join('') + '</div><p style="font-size:14px;color:var(--muted)">Touche chaque niveau. Source : FCOM DSC-27-20-20.</p>'
     : m.widget === 'diff' ? '<p style="font-size:16px;margin:0 0 8px">Ce que le CBT générique A320 enseigne, et ce que dit la documentation de nos A321.</p><div style="overflow-x:auto"><table class="cvs"><tr><th>Sujet</th><th>CBT (A320-214)</th><th>⚠ A321 C-GEZX</th><th>Réf.</th></tr>' + m.diff.map(function (d) { return '<tr><td><b>' + esc(d[0]) + '</b></td><td class="o">' + esc(d[1]) + '</td><td class="n">' + esc(d[2]) + '</td><td style="font-size:13px;color:var(--muted)">' + esc(d[3]) + '</td></tr>'; }).join('') + '</table></div>'
+    : m.widget === 'lexdiff' ? '<div class="flip">' + C.lex.map(function (c, i) { return '<button data-x="' + i + '">' + esc(c[0]) + '</button>'; }).join('') + '</div><p style="font-size:14px;color:var(--muted);margin:8px 0 14px">Touche un terme pour voir l’équivalent français et son sens.</p><h3>CBT A320 vs C-GEZX</h3><div style="overflow-x:auto"><table class="cvs"><tr><th>Sujet</th><th>CBT (A320-214)</th><th>⚠ A321 C-GEZX</th><th>Réf.</th></tr>' + m.diff.map(function (d) { return '<tr><td><b>' + esc(d[0]) + '</b></td><td class="o">' + esc(d[1]) + '</td><td class="n">' + esc(d[2]) + '</td><td style="font-size:13px;color:var(--muted)">' + esc(d[3]) + '</td></tr>'; }).join('') + '</table></div>'
     : '<div id="cwid"></div>';
-  $app.innerHTML = topbar((mi + 1) + ' · ' + esc(m.titre), { back: '#/cours' }) + '<div class="wrap">' +
+  var extra = (m.order ? '<div class="panel"><h3>Remets la procédure dans l’ordre</h3><div id="cord"></div></div>' : '') + (m.missions && m.widget !== 'fuelsim' && m.widget !== 'leak' ? '<div class="panel"><h3>Au simulateur carburant</h3><div id="csim"></div></div>' : '');
+  $app.innerHTML = topbar((mi + 1) + ' · ' + esc(m.titre), { back: base }) + '<div class="wrap">' +
     '<div class="cobj"><b>Objectif · ' + m.min + ' min</b><br>' + m.but + '</div>' +
     '<div class="panel"><h3>L’essentiel</h3><ul class="cpts">' + m.pts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p style="font-size:13px;color:var(--muted);margin:8px 0 0">' + esc(m.refs) + '</p></div>' +
-    '<div class="panel"><h3>' + ({ archi: 'Explorateur de pannes', stick: 'Simulateur de priorité', cards: 'Cartes de rappel', ladder: 'Échelle des lois', diff: 'CBT A320 vs nos A321' }[m.widget] || 'Manipulation') + '</h3>' + wid + '</div>' +
+    '<div class="panel"><h3>' + ({ archi: 'Explorateur de pannes', stick: 'Simulateur de priorité', cards: 'Cartes de rappel', ladder: 'Échelle des lois', diff: 'CBT A320 vs nos A321', tf: 'Vrai ou faux pour C-GEZX ?', fuelsim: 'Simulateur : panneau FUEL et page FUEL', imb: 'Calculateur de limite de déséquilibre (C-GEZX)', grav: 'Calculateur du plafond d’alimentation par gravité', leak: 'Simulateur : trouve la fuite', lexdiff: 'Lexique : du poste au français' }[m.widget] || 'Manipulation') + '</h3>' + wid + '</div>' + extra +
     (m.sim && m.sim.length ? '<div class="panel"><h3>Dans le Cockpit ECAM</h3><p style="margin:0 0 8px;font-size:16px">Fais la panne, applique l’ECAM, lis le STATUS, puis reviens ici.</p><div class="xchips">' + m.sim.map(function (k) { return '<a class="chip" href="#/sim/' + k + '">' + esc(SIMNAMES[k] || k) + '</a>'; }).join('') + '</div></div>' : '') +
     '<div class="panel"><h3>Test du module</h3><div id="cqz"></div></div>' +
-    '<div class="qact" style="display:flex;gap:10px">' + (nx ? '<a class="btn" href="#/cours/' + nx.id + '">Module suivant</a>' : '<a class="btn" href="#/cours/final">Test final</a>') + '<a class="btn alt" href="#/cours">Plan du cours</a></div></div>';
+    '<div class="qact" style="display:flex;gap:10px">' + (nx ? '<a class="btn" href="' + base + '/' + nx.id + '">Module suivant</a>' : '<a class="btn" href="' + base + '/final">Test final</a>') + '<a class="btn alt" href="' + base + '">Plan du cours</a></div></div>';
   if (m.widget === 'archi') coursArchi(document.getElementById('cwid'));
   if (m.widget === 'stick') coursStick(document.getElementById('cwid'));
+  if (m.widget === 'tf') fuelTF(document.getElementById('cwid'), C);
+  if (m.widget === 'fuelsim' || m.widget === 'leak') fuelSimWidget(document.getElementById('cwid'), C, m.missions, { free: m.id === 'synop' });
+  if (m.widget === 'imb') fuelImbCalc(document.getElementById('cwid'));
+  if (m.widget === 'grav') fuelGrav(document.getElementById('cwid'));
+  if (m.order) fuelOrder(document.getElementById('cord'), m.order);
+  if (document.getElementById('csim')) fuelSimWidget(document.getElementById('csim'), C, m.missions, {});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-x]'), function (b) { b.addEventListener('click', function () { var c = C.lex[+b.getAttribute('data-x')], on = b.classList.toggle('on'); b.innerHTML = on ? '<b>' + esc(c[0]) + '</b><br>' + esc(c[1]) : esc(c[0]); }); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-c]'), function (b) { b.addEventListener('click', function () { var c = m.cards[+b.getAttribute('data-c')], on = b.classList.toggle('on'); b.innerHTML = on ? c[1] : c[0]; }); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-l]'), function (b) { b.addEventListener('click', function () { var d = document.getElementById('lad' + b.getAttribute('data-l')); d.hidden = !d.hidden; }); });
-  coursQuiz(document.getElementById('cqz'), m.quiz, m.id, function (ok, n) { P[m.id] = { done: true, ok: ok, n: n }; LS.set('cfc', P); document.getElementById('cqend').innerHTML = '<div class="eres ' + (ok === n ? 'ok' : 'hi') + '"><b class="big">' + ok + ' / ' + n + '</b>' + (ok === n ? 'Module validé.' : 'Module noté comme fait : relis les explications des réponses ratées.') + '</div>'; });
+  coursQuiz(document.getElementById('cqz'), m.quiz, m.id, function (ok, n) { P[m.id] = { done: true, ok: ok, n: n }; LS.set(PK, P); document.getElementById('cqend').innerHTML = '<div class="eres ' + (ok === n ? 'ok' : 'hi') + '"><b class="big">' + ok + ' / ' + n + '</b>' + (ok === n ? 'Module validé.' : 'Module noté comme fait : relis les explications des réponses ratées.') + '</div>'; });
 }
 /* ---------- Énergie & anticipation ---------- */
 // modèle volontairement simple (règles de pouce FSF/FCTM) : 3 NM par 1 000 ft (3°), décélération en palier jusqu'à S à 10 kt/NM (20 avec speedbrakes),
