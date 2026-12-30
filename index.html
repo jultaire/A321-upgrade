@@ -337,7 +337,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'd5ea1b4114';
+var ITER = 310000, VERSION = 'dc426ee2b5';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -1306,7 +1306,7 @@ function sysPage(id, tab) {
   tab = tab || 'ess';
   var X = D.sysx && D.sysx[id] && window.sysxLesson ? D.sysx[id] : null, XL = { ess: 'Cours en bref', inter: 'Explorateur', cours: 'Cours CAE' };
   var chips = '<nav class="chips">' + SYSTABS.filter(function (t) { return !(X && t[0] === 'cours'); }).map(function (t) { return '<a class="chip' + (t[0] === tab ? ' on' : '') + '" href="#/sys/' + id + '/' + t[0] + '">' + (X && XL[t[0]] || t[1]) + '</a>'; }).join('') + '</nav>';
-  var lim = ((D.decks.filter(function (d) { return d.id === 'limms'; })[0] || { cards: [] }).cards).filter(function (c) { return s.lim.indexOf(c.sec) >= 0; });
+  var lim = ((D.decks.filter(function (d) { return d.id === 'limms'; })[0] || { cards: [] }).cards).filter(function (c) { return s.lim.indexOf(c.id) >= 0; });
   var sx = ((D.decks.filter(function (d) { return d.id === 'sysx'; })[0] || { cards: [] }).cards);
   var qd = s.quiz ? D.decks.filter(function (d) { return d.id === s.quiz; })[0] : null;
   var traps = qd ? qd.cards.filter(function (c) { return c.why && c.kind === 'mcq'; }) : [];
