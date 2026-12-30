@@ -337,7 +337,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '8362a5d8f8';
+var ITER = 310000, VERSION = 'c2169baeaf';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -1304,8 +1304,8 @@ function linkRows(links) {
 function sysPage(id, tab) {
   var s = sysById(id); if (!s) return sysHub();
   tab = tab || 'ess';
-  var X = D.sysx && D.sysx[id] && window.hydExplorer ? D.sysx[id] : null, XL = { ess: 'Cours en bref', inter: 'Explorateur', cours: 'Cours CAE' };
-  var chips = '<nav class="chips">' + SYSTABS.map(function (t) { return '<a class="chip' + (t[0] === tab ? ' on' : '') + '" href="#/sys/' + id + '/' + t[0] + '">' + (X && XL[t[0]] || t[1]) + '</a>'; }).join('') + '</nav>';
+  var X = D.sysx && D.sysx[id] && window.sysxLesson ? D.sysx[id] : null, XL = { ess: 'Cours en bref', inter: 'Explorateur', cours: 'Cours CAE' };
+  var chips = '<nav class="chips">' + SYSTABS.filter(function (t) { return !(X && t[0] === 'cours'); }).map(function (t) { return '<a class="chip' + (t[0] === tab ? ' on' : '') + '" href="#/sys/' + id + '/' + t[0] + '">' + (X && XL[t[0]] || t[1]) + '</a>'; }).join('') + '</nav>';
   var lim = ((D.decks.filter(function (d) { return d.id === 'limms'; })[0] || { cards: [] }).cards).filter(function (c) { return s.lim.indexOf(c.sec) >= 0; });
   var sx = ((D.decks.filter(function (d) { return d.id === 'sysx'; })[0] || { cards: [] }).cards);
   var qd = s.quiz ? D.decks.filter(function (d) { return d.id === s.quiz; })[0] : null;
@@ -1347,7 +1347,7 @@ function sysPage(id, tab) {
   $app.innerHTML = topbar(s.name, { back: '#/sys', code: s.ata.replace('ATA ', ''), right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) +
     '<div style="background:' + s.color + ';height:6px"></div>' + chips + '<div class="wrap">' + body + '</div>';
   if (X && tab === 'ess') sysxBind();
-  if (X && tab === 'inter') { hydExplorer(document.getElementById('hxbox'), id); var PK = 'sysx-' + id, P = LS.get(PK, {});
+  if (X && tab === 'inter') { var EXF = window[(X.ex || 'hyd') + 'Explorer']; if (EXF) EXF(document.getElementById('hxbox'), id); var PK = 'sysx-' + id, P = LS.get(PK, {});
     coursQuiz(document.getElementById('cqz'), X.quiz, 'sysx-' + id, function (ok, n) { P.quiz = { ok: ok, n: n }; LS.set(PK, P); document.getElementById('cqend').innerHTML = '<div class="eres ' + (ok >= n * 0.8 ? 'ok' : 'hi') + '"><b class="big">' + ok + ' / ' + n + '</b>' + (ok >= n * 0.8 ? 'Réussi.' : 'Relis les explications des réponses ratées, puis refais l’explorateur.') + '</div>'; }); }
 }
 function pelCourse(id) {
