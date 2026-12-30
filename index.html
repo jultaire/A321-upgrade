@@ -337,7 +337,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '4bde3b4373';
+var ITER = 310000, VERSION = '8362a5d8f8';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -1285,7 +1285,7 @@ function sysHub() {
   $app.innerHTML = topbar('Systèmes A321', { back: '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' +
     '<div class="note">Un système = une page : l’essentiel, le mini-cours interactif, le cours CAE complet, les pannes du Cockpit ECAM, les limitations et Memory Items, le quiz, les différences A330 / NEO.</div>' +
     '<div class="systiles">' + S.map(function (s) {
-      var badges = (s.cours ? '<i class="on">Interactif</i>' : SYSWAVE[s.id] ? '<i>Mini-cours : vague ' + SYSWAVE[s.id] + '</i>' : '') + (s.sim.length ? '<i>' + s.sim.length + ' panne' + (s.sim.length > 1 ? 's' : '') + '</i>' : '') + (s.nq ? '<i>' + s.nq + ' Q</i>' : '');
+      var badges = (s.cours || (D.sysx && D.sysx[s.id]) ? '<i class="on">' + (D.sysx && D.sysx[s.id] ? 'Nouveau cours' : 'Interactif') + '</i>' : SYSWAVE[s.id] ? '<i>Mini-cours : vague ' + SYSWAVE[s.id] + '</i>' : '') + (s.sim.length ? '<i>' + s.sim.length + ' panne' + (s.sim.length > 1 ? 's' : '') + '</i>' : '') + (s.nq ? '<i>' + s.nq + ' Q</i>' : '');
       return '<a class="systile" href="#/sys/' + s.id + '" style="border-left-color:' + s.color + '"><small>' + esc(s.ata) + '</small><b>' + esc(s.name) + '</b><span class="bdg">' + badges + '</span></a>';
     }).join('') + '</div></div>';
 }
@@ -1304,14 +1304,21 @@ function linkRows(links) {
 function sysPage(id, tab) {
   var s = sysById(id); if (!s) return sysHub();
   tab = tab || 'ess';
-  var chips = '<nav class="chips">' + SYSTABS.map(function (t) { return '<a class="chip' + (t[0] === tab ? ' on' : '') + '" href="#/sys/' + id + '/' + t[0] + '">' + t[1] + '</a>'; }).join('') + '</nav>';
+  var X = D.sysx && D.sysx[id] && window.hydExplorer ? D.sysx[id] : null, XL = { ess: 'Cours en bref', inter: 'Explorateur', cours: 'Cours CAE' };
+  var chips = '<nav class="chips">' + SYSTABS.map(function (t) { return '<a class="chip' + (t[0] === tab ? ' on' : '') + '" href="#/sys/' + id + '/' + t[0] + '">' + (X && XL[t[0]] || t[1]) + '</a>'; }).join('') + '</nav>';
   var lim = ((D.decks.filter(function (d) { return d.id === 'limms'; })[0] || { cards: [] }).cards).filter(function (c) { return s.lim.indexOf(c.sec) >= 0; });
   var sx = ((D.decks.filter(function (d) { return d.id === 'sysx'; })[0] || { cards: [] }).cards);
   var qd = s.quiz ? D.decks.filter(function (d) { return d.id === s.quiz; })[0] : null;
   var traps = qd ? qd.cards.filter(function (c) { return c.why && c.kind === 'mcq'; }) : [];
   var mem = s.links.filter(function (l) { return /^MI-/.test(l.h); }), other = s.links.filter(function (l) { return !/^MI-/.test(l.h); });
   var body = '';
-  if (tab === 'ess') {
+  if (X && tab === 'ess') {
+    body = sysxLesson(id);
+  } else if (X && tab === 'inter') {
+    body = '<div class="panel"><h3>Explorateur de pannes</h3><div id="hxbox"></div></div><div class="panel"><h3>Test</h3><div id="cqz"></div></div>';
+  } else if (X && tab === 'cours') {
+    body = '<div class="panel"><h3>Cours CAE original</h3><p style="font-size:16px">Le texte anglais des ' + nSlides(s.lessons) + ' diapos n’est plus affiché ici : le « Cours en bref » le remplace. Tu gardes le cours original sur ton ordinateur (dossier Pelesys-A320-A321).</p><p style="font-size:16px">Le texte reste dans la recherche du site : un mot du cours CAE te ramène à cette page.</p><div class="tools"><a class="btn" href="#/sys/' + id + '/ess">Cours en bref</a></div></div>';
+  } else if (tab === 'ess') {
     body = '<div class="note">Synthèse tirée de ce que le site contient déjà sur ce système. La fiche « L’essentiel » rédigée et vérifiée dans le FCOM arrivera avec le mini-cours' + (SYSWAVE[id] ? ' (vague ' + SYSWAVE[id] + ')' : '') + '.</div>' +
       (lim.length ? '<div class="panel"><h3>Chiffres à savoir</h3>' + lim.slice(0, 10).map(function (c) { return '<div class="kv"><span>' + esc(stripH(c.q)) + '</span><b>' + c.a + '</b></div>'; }).join('') + '</div>' : '') +
       (traps.length ? '<div class="panel"><h3>Pièges de l’examen annuel</h3>' + traps.map(function (c) { return '<div class="trap"><p>' + esc(c.q) + '</p><b>' + esc(c.opts[c.ok]) + '</b><small>' + esc(c.why) + '</small></div>'; }).join('') + '</div>' : '') +
@@ -1339,6 +1346,9 @@ function sysPage(id, tab) {
   }
   $app.innerHTML = topbar(s.name, { back: '#/sys', code: s.ata.replace('ATA ', ''), right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) +
     '<div style="background:' + s.color + ';height:6px"></div>' + chips + '<div class="wrap">' + body + '</div>';
+  if (X && tab === 'ess') sysxBind();
+  if (X && tab === 'inter') { hydExplorer(document.getElementById('hxbox'), id); var PK = 'sysx-' + id, P = LS.get(PK, {});
+    coursQuiz(document.getElementById('cqz'), X.quiz, 'sysx-' + id, function (ok, n) { P.quiz = { ok: ok, n: n }; LS.set(PK, P); document.getElementById('cqend').innerHTML = '<div class="eres ' + (ok >= n * 0.8 ? 'ok' : 'hi') + '"><b class="big">' + ok + ' / ' + n + '</b>' + (ok >= n * 0.8 ? 'Réussi.' : 'Relis les explications des réponses ratées, puis refais l’explorateur.') + '</div>'; }); }
 }
 function pelCourse(id) {
   var o = sysData().ops.filter(function (x) { return x.id === id; })[0]; if (!o) return espace('ops');
