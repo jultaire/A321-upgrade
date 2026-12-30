@@ -298,6 +298,34 @@ a.xref { color: #1d5fa8; text-decoration: underline; text-underline-offset: 2px;
 .fbar, .fctl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .fbar .chip, .fctl .chip { font-size: 15px; padding: 7px 10px; }
 .fbrief { background: #eef5fd; border-radius: 12px; padding: 10px 12px; font-size: 16px; line-height: 1.4; margin-bottom: 8px; } .fbrief small { color: var(--muted); }
 .flog { font: 500 13px/1.4 ui-monospace, Menlo, monospace; color: #475569; margin-top: 6px; } .flog .g { color: #15803d; } .flog .a { color: #b45309; } .flog .r { color: #b91c1c; }
+.porte { min-height: 130px; }
+.porte b { font-size: 26px; }
+.qrow { display: flex; gap: 8px; flex-wrap: wrap; grid-column: 1 / -1; }
+.qrow .btn { flex: 1; min-width: 120px; text-align: center; }
+.systiles { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 700px) { .systiles { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .systiles { grid-template-columns: 1fr 1fr 1fr; } }
+.systile { display: flex; flex-direction: column; gap: 2px; background: var(--card, #fff); border-radius: 14px; padding: 12px 14px; border-left: 8px solid; box-shadow: 0 1px 4px rgba(10,35,70,.12); color: inherit; }
+.systile small { font: 700 13px var(--cond); color: #4a5d78; letter-spacing: .05em; }
+.systile b { font-size: 20px; }
+.systile .bdg { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.systile .bdg i { font-style: normal; font: 700 12px var(--cond); padding: 2px 8px; border-radius: 99px; background: #e4eef9; color: #1e3a5f; }
+.systile .bdg i.on { background: #dcfce7; color: #166534; }
+details.les { background: var(--card, #fff); border-radius: 12px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(10,35,70,.1); }
+details.les > summary { padding: 12px 14px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; font-size: 18px; }
+details.les > summary span { color: #4a5d78; font-size: 14px; white-space: nowrap; }
+details.les .sl { padding: 4px 14px 10px; border-top: 1px solid #e5ebf3; }
+details.les .sl h4 { margin: 8px 0 4px; font-size: 17px; display: flex; gap: 8px; align-items: baseline; }
+details.les .sl h4 span { font: 700 13px var(--cond); color: #fff; background: #4a5d78; border-radius: 6px; padding: 1px 6px; }
+details.les .sl p { margin: 4px 0; font-size: 16px; line-height: 1.45; }
+details.les .mut { color: #94a3b8; }
+.kv { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e5ebf3; font-size: 16px; }
+.kv small { display: block; color: #64748b; font-size: 13px; }
+.kv b { text-align: right; }
+.trap { padding: 8px 0; border-bottom: 1px solid #e5ebf3; }
+.trap p { margin: 0 0 2px; font-size: 16px; } .trap b { color: #166534; display: block; } .trap small { color: #b45309; font-size: 15px; }
+html.dark .systile, html.dark details.les { background: #111c2b; }
+html.dark .systile .bdg i { background: #1e293b; color: #cbd5e1; }
 html.dark, html.dark body { background: #0e1726; }
 html.dark #app { filter: invert(1) hue-rotate(180deg); }
 html.dark #app img, html.dark #app .top, html.dark #app .tile, html.dark #app .deck, html.dark #app .login, html.dark #app .btn:not(.alt), html.dark #app .sec > header, html.dark #app .pill, html.dark #app .qlinks a, html.dark #app .mytrk .sts button.on { filter: invert(1) hue-rotate(180deg); }
@@ -309,7 +337,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'b00b3b401d';
+var ITER = 310000, VERSION = '4bde3b4373';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -475,6 +503,9 @@ function renderRoute() {
   if (h[0] === 'rapport') return rapport();
   if (h[0] === 'jour') return jourView();
   if (h[0] === 'energie') return energieView();
+  if (h[0] === 'sys') return h[1] ? sysPage(h[1], h[2]) : sysHub();
+  if (h[0] === 'espace') return espace(h[1]);
+  if (h[0] === 'pel') return pelCourse(h[1]);
   if (h[0] === 'cours') { var CS = D.cours || {}; if (!h[1]) return coursList(); if (CS[h[1]]) return h[2] ? coursMod(h[1], h[2]) : coursHome(h[1]); return coursMod('fctl', h[1]); }
   home();
 }
@@ -581,20 +612,12 @@ function hydrate(root) {
 
 /* ---------- views ---------- */
 function home() {
-  var tiles = D.colls.filter(function (c) { return !c.arch; }).map(function (c) {
-    var n = c.sections.reduce(function (a, s) { return a + s.codes.length; }, 0);
-    var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)', etlb: 'linear-gradient(135deg,#0369a1,#0b2a55)', prep: 'linear-gradient(135deg,#991b1b,#0f766e)', cc: 'linear-gradient(135deg,#0b2a55,#b91c1c)', nat: 'linear-gradient(135deg,#0c4a6e,#0e7490)', rev: 'linear-gradient(135deg,#334155,#b45309)' }[c.id] || 'linear-gradient(135deg,#475569,#1d5fa8)';
-    return '<a class="tile" style="background:' + bg + '" href="#/c/' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.sub) + ' · ' + n + ' fiches</span></a>';
-  }).join('');
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#05080b,#1d5fa8)" href="#/sim"><b>Cockpit ECAM</b><span>Pilote : panneaux ELEC · EMER ELEC · HYD, E/WD et SD, CLR · STS · RCL, 4 scénarios</span></a>';
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)" href="#/mem"><b>Memory Items</b><span>Apprendre chaque [MEM] et les actions du commandant, puis réciter</span></a>';
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#065f46,#0b2a55)" href="#/rapport"><b>Rapport express</b><span>Dicter un Pilot Report ou un Safety Report · copier dans Icarus · aviser l’ALPA</span></a>';
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#1e3a8a,#7c3aed)" href="#/jour"><b>Jour de vol</b><span>Heure de réveil et de départ · trafic en direct · sommeil, sieste, décalage</span></a>';
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#7c3aed,#0b2a55)" href="#/cours"><b>Cours interactifs · démo</b><span>Flight Controls et Fuel : les CBT Pelesys repensés pour nos A321 — manipuler, tester, voler</span></a>';
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#0f766e,#0b2a55)" href="#/energie"><b>Énergie & anticipation</b><span>Vecteurs · profil · décélération · configuration · drills de calcul mental</span></a>';
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · séquence · rappel des fiches</span></a>';
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/fav"><b>Favoris</b><span>' + LS.get('fav', []).length + ' fiche(s) marquée(s) ★</span></a>';
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#64748b,#334155)" href="#/archive"><b>Archive</b><span>Command Course et ses quiz · toujours consultables</span></a>';
+  var S = sysData();
+  var tiles = '<a class="tile porte" style="background:linear-gradient(135deg,#0b2a55,#155e75)" href="#/sys"><b>Systèmes A321</b><span>' + S.systems.length + ' systèmes · l’essentiel, mini-cours interactif, cours CAE complet, pannes, limitations, quiz</span></a>' +
+    '<a class="tile porte" style="background:linear-gradient(135deg,#6d28d9,#1d5fa8)" href="#/espace/ops"><b>Opérations & commandement</b><span>MAN EX · commandement · NAT · CPDLC · PBN · FLS · eTLB · mises à jour</span></a>' +
+    '<a class="tile porte" style="background:linear-gradient(135deg,#991b1b,#0f766e)" href="#/espace/sim"><b>Sim & Line Prep</b><span>Séquence du vol · briefings · Cockpit ECAM · Memory Items · SOP · énergie</span></a>' +
+    '<a class="tile porte" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/espace/outils"><b>Outils</b><span>Jour de vol · rapport express · favoris · quiz · archive</span></a>';
+  tiles += '<div class="qrow"><a class="btn" href="#/quiz">Quiz & révision</a><a class="btn alt" href="#/jour">Jour de vol</a><a class="btn alt" href="#/sim">Cockpit ECAM</a></div>';
   var rec = LS.get('recent', []).filter(function (c) { return D.fiches[c]; });
   var dk = document.documentElement.classList.contains('dark');
   $app.innerHTML = topbar('A321 Captain Upgrade', { right: '<button class="ib" id="themeb" aria-label="Mode nuit">' + (dk ? ICON.sun : ICON.moon) + '</button>' }) + '<div class="wrap"><a class="search" href="#/search">' + ICON.search + '<input readonly placeholder="Rechercher partout : VLE, MedLink, 1,25 %…"></a>' +
@@ -609,7 +632,7 @@ function coll(cid) {
   OPENS = LS.get('open', {});
   var c = D.colls.filter(function (x) { return x.id === cid; })[0];
   if (!c) return home();
-  $app.innerHTML = topbar(c.name, { back: c.arch ? '#/archive' : '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' +
+  $app.innerHTML = topbar(c.name, { back: c.arch ? '#/archive' : COLL_ESPACE[cid] ? '#/espace/' + COLL_ESPACE[cid] : '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' +
     (SCOPES[cid === 'prep' ? 'sim' : cid] ? '<a class="search" href="#/search/' + (cid === 'prep' ? 'sim' : cid) + '" style="margin-bottom:14px">' + ICON.search + '<input readonly placeholder="Rechercher dans ' + SCOPES[cid === 'prep' ? 'sim' : cid].label + '"></a>' : '') + c.sections.map(function (s) {
     var op = OPENS[cid + '/' + s.id] ? ' open' : '';
     return '<div class="sec' + op + '" data-k="' + esc(cid + '/' + s.id) + '"><header style="background:' + s.color + '"><div class="hx"><b>' + esc(s.name) + '</b><span>' + esc(s.sub) + '</span></div><span class="cnt">' + s.codes.length + '</span><span class="chev">▶</span></header><div class="list">' + s.codes.map(ficheRow).join('') + '</div></div>';
@@ -763,6 +786,11 @@ function buildXIdx() {
       Array.prototype.forEach.call(dt.querySelectorAll('li'), function (li) { var t = stripH(li.innerHTML); add('e', sec, 'Énergie & anticipation', t, '#/energie'); });
     });
   }
+  sysData().systems.forEach(function (sy) {
+    add('p', sy.name, 'Système · ' + sy.ata, '', '#/sys/' + sy.id);
+    [['lessons', 'cours'], ['neo', 'diff'], ['a319', 'diff']].forEach(function (k) { (sy[k[0]] || []).forEach(function (l) { l.slides.forEach(function (x) { if (x.x) add('p', sy.name + ' · ' + l.name, 'Cours CAE · ' + x.t, x.x, '#/sys/' + sy.id + '/' + k[1]); }); }); });
+  });
+  sysData().ops.forEach(function (o) { o.lessons.forEach(function (l) { l.slides.forEach(function (x) { if (x.x) add('p', o.name + ' · ' + l.name, 'Cours CAE · ' + x.t, x.x, '#/pel/' + o.id); }); }); });
   Object.keys(D.cours || {}).forEach(function (cid) { var C = D.cours[cid];
   C.modules.forEach(function (m, i) {
     var t = C.titre + ' · ' + (i + 1) + ' · ' + m.titre, h = '#/cours/' + cid + '/' + m.id;
@@ -808,16 +836,16 @@ function runSearch() {
     var pts = 0; terms.forEach(function (t) { if (e.nt.indexOf(t) >= 0) pts += 3; }); hits.push([pts, e]);
   });
   hits.sort(function (a, b) { return b[0] - a[0]; });
-  var xh = { q: [], e: [], c: [] };
-  if (!sc) { if (!XIDX) XIDX = buildXIdx(); XIDX.forEach(function (e) { if (e.n.indexOf(q) >= 0) xh[e.type].push([e.nt.indexOf(q) >= 0 ? 3 : 0, e]); }); ['q', 'e', 'c'].forEach(function (k) { xh[k].sort(function (a, b) { return b[0] - a[0]; }); }); }
-  var nx = xh.q.length + xh.e.length + xh.c.length;
+  var xh = { q: [], e: [], c: [], p: [] };
+  if (!sc) { if (!XIDX) XIDX = buildXIdx(); XIDX.forEach(function (e) { if (e.n.indexOf(q) >= 0) xh[e.type].push([e.nt.indexOf(q) >= 0 ? 3 : 0, e]); }); ['q', 'e', 'c', 'p'].forEach(function (k) { xh[k].sort(function (a, b) { return b[0] - a[0]; }); }); }
+  var nx = xh.q.length + xh.e.length + xh.c.length + xh.p.length;
   if (!hits.length && !nx) { out.innerHTML = '<div class="empty">Aucun résultat' + (sc ? '' : ' (les archives ne sont pas incluses)') + '.</div>'; return; }
   function grp(lab, n) { return '<h2 class="lab" style="margin-top:14px">' + lab + ' · ' + n + '</h2>'; }
   function xres(list, max) {
     return list.slice(0, max).map(function (h) { var e = h[1]; return '<a class="res" href="' + e.href + '"><div class="h"><span>' + esc(e.type === 'q' ? 'Question' : e.title) + '</span></div><div class="st">' + esc(e.sub) + '</div>' +
       (e.type === 'q' ? '<p>' + snipHi(e.title, q) + '</p><p style="font-size:16px;color:#166534">' + snipHi(e.text, q) + '</p>' : '<p>' + snipHi(e.text, q) + '</p>') + '</a>'; }).join('') + (list.length > max ? '<p style="color:#4a5d78;font-size:15px;margin:0 2px 8px">… ' + (list.length - max) + ' autre(s) : précise ta recherche.</p>' : '');
   }
-  var extra = sc ? '' : (xh.c.length ? grp('Cours interactif', xh.c.length) + xres(xh.c, 15) : '') + (xh.e.length ? grp('Énergie & anticipation', xh.e.length) + xres(xh.e, 15) : '') + (xh.q.length ? grp('Questions de quiz', xh.q.length) + xres(xh.q, 30) : '');
+  var extra = sc ? '' : (xh.p.length ? grp('Systèmes et cours CAE', xh.p.length) + xres(xh.p, 15) : '') + (xh.c.length ? grp('Cours interactif', xh.c.length) + xres(xh.c, 15) : '') + (xh.e.length ? grp('Énergie & anticipation', xh.e.length) + xres(xh.e, 15) : '') + (xh.q.length ? grp('Questions de quiz', xh.q.length) + xres(xh.q, 30) : '');
   out.innerHTML = (sc ? '<p style="margin:0 2px 8px;color:#4a5d78;font-size:16px">' + hits.length + ' résultat(s)</p>' : '<p style="margin:0 2px 8px;color:#4a5d78;font-size:16px">' + (hits.length + nx) + ' résultat(s) · archives exclues</p>' + (hits.length ? grp('Fiches', hits.length) : '')) + hits.slice(0, 60).map(function (h) {
     var e = h[1], f = D.fiches[e.code], t = e.text, nt = norm(t), p = nt.indexOf(terms[0]);
     var a = Math.max(0, p - 60), snip = (a > 0 ? '…' : '') + t.slice(a, a + 180) + (t.length > a + 180 ? '…' : '');
@@ -858,7 +886,7 @@ function archive() {
     '<h2 class="lab">Cours</h2><div class="tiles">' + cs + '</div><h2 class="lab">Quiz du Command Course</h2>' + ds + '</div>';
 }
 function quizHome() {
-  $app.innerHTML = topbar('Quiz & révision', { back: '#/' }) + '<div class="wrap">' + D.decks.filter(function (d) { return !d.arch; }).map(deckTile).join('') +
+  $app.innerHTML = topbar('Quiz & révision', { back: '#/' }) + '<div class="wrap">' + D.decks.filter(function (d) { return !d.arch && !d.sysd; }).map(deckTile).join('') +
     '<a class="deck" style="background:linear-gradient(135deg,#64748b,#334155)" href="#/archive"><b>Archive</b><span>Quiz du Command Course : examen blanc, quiz par jour, MAN OPS, PSTAR, limitations, MEL, performance</span></a>' + '<p style="color:#4a5d78;font-size:15px;line-height:1.4">Répétition espacée : une question réussie revient dans 1, 3, 7, 14 puis 30 jours ; une erreur revient tout de suite. La progression reste sur cet appareil.</p>' +
     '<div class="panel"><h3>Sauvegarder ma progression</h3><p style="margin:0 0 12px;color:#4a5d78;font-size:16px;line-height:1.35">Pour passer de l’iPhone à l’iPad, ou garder une copie : exporte un fichier, puis importe-le sur l’autre appareil. Les deux progressions sont fusionnées.</p>' +
     '<div class="tools"><button class="btn" id="exp">Exporter (fichier)</button><label class="btn alt" for="impf">Importer un fichier</label><input type="file" id="impf" accept=".json,application/json" hidden></div><p id="impmsg" style="margin:10px 0 0;font-size:16px;color:#15803d"></p></div></div>';
@@ -1241,6 +1269,114 @@ function jvParse(txt) {
   return { items: out, errs: errs };
 }
 function jvBlk(ms) { var m = Math.round(ms / 60000); return Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + m % 60; }
+/* ---------- Systèmes A321 et espaces (refonte) ---------- */
+var SYSSIM = { to: 'T1 · Décollage normal (SOP + FMA)', v1: 'T2 · ENG 1 FAIL à V1', flaps: 'T3 · FLAPS LOCKED à la rentrée', slats: 'T4 · SLATS LOCKED à la rentrée',
+  gen1: '1 · GEN 1 FAULT en croisière', gleak: '2 · Fuite hydraulique verte', emer: '3 · ELEC EMER CONFIG', gy: '4 · HYD G+Y SYS LO PR', eng1: '5 · ENG 1 FAIL en croisière',
+  fire: '6 · ENG 2 FIRE en croisière', alleng: '7 · ALL ENGINES FAILURE', apufire: '8 · APU FIRE en vol', cargo: '9 · SMOKE FWD CARGO SMOKE', avsmoke: '10 · AVIONICS SMOKE',
+  fuel: '11 · Fuite carburant (pylône ENG 1)', door: '12 · DOOR FWD CARGO puis EXCESS CAB ALT', ra: '13 · DUAL RA FAULT', dcess: '14 · DC ESS BUS FAULT', acess: '15 · AC ESS BUS FAULT',
+  thr: '16 · ENG 1 THR LEVER FAULT', elac: '17 · ELAC 1+2 FAULT en croisière', elev: '18 · L+R ELEV FAULT en croisière', stab: '19 · STABILIZER JAM en croisière' };
+var SYSWAVE = { elec: 1, hyd: 1, pneu: 1, air: 1, eng: 2, lg: 2, nav: 2 };
+var SYSTABS = [['ess', 'L’essentiel'], ['inter', 'Interactif'], ['cours', 'Cours complet'], ['pannes', 'Pannes'], ['lim', 'Limitations & MEM'], ['quiz', 'Quiz'], ['diff', 'A330 → A321 · NEO']];
+function sysData() { return (D.sys || { systems: [], ops: [] }); }
+function sysById(id) { return sysData().systems.filter(function (s) { return s.id === id; })[0]; }
+function nSlides(ls) { return ls.reduce(function (a, l) { return a + l.slides.length; }, 0); }
+function sysHub() {
+  var S = sysData().systems;
+  $app.innerHTML = topbar('Systèmes A321', { back: '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' +
+    '<div class="note">Un système = une page : l’essentiel, le mini-cours interactif, le cours CAE complet, les pannes du Cockpit ECAM, les limitations et Memory Items, le quiz, les différences A330 / NEO.</div>' +
+    '<div class="systiles">' + S.map(function (s) {
+      var badges = (s.cours ? '<i class="on">Interactif</i>' : SYSWAVE[s.id] ? '<i>Mini-cours : vague ' + SYSWAVE[s.id] + '</i>' : '') + (s.sim.length ? '<i>' + s.sim.length + ' panne' + (s.sim.length > 1 ? 's' : '') + '</i>' : '') + (s.nq ? '<i>' + s.nq + ' Q</i>' : '');
+      return '<a class="systile" href="#/sys/' + s.id + '" style="border-left-color:' + s.color + '"><small>' + esc(s.ata) + '</small><b>' + esc(s.name) + '</b><span class="bdg">' + badges + '</span></a>';
+    }).join('') + '</div></div>';
+}
+function lessonsHtml(ls, note) {
+  if (!ls.length) return '<div class="empty">Pas de cours CAE pour cette partie.</div>';
+  return (note ? '<div class="note">' + note + '</div>' : '') + ls.map(function (l, i) {
+    return '<details class="les"' + (ls.length === 1 ? ' open' : '') + '><summary><b>' + esc(l.name) + '</b><span>' + l.slides.length + ' diapo' + (l.slides.length > 1 ? 's' : '') + '</span></summary>' +
+      l.slides.map(function (s, k) { return '<div class="sl"><h4><span>' + (k + 1) + '</span>' + esc(s.t) + '</h4>' + (s.x ? s.x.split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()) + '</p>'; }).join('') : '<p class="mut">(pas de texte sur cette diapo)</p>') + '</div>'; }).join('') + '</details>';
+  }).join('');
+}
+var PELNOTE = 'Texte original des cours CAE Pelesys (avion du cours : A320-214). Confidentiel — usage personnel. Les écarts avec nos A321 (C-GEZX, NEO) sont signalés dans « L’essentiel » et « A330 → A321 · NEO ». En cas de doute, le FCOM fait foi.';
+function linkRows(links) {
+  return links.map(function (l) { var p = l.h.split('/'), f = D.fiches[p[0]]; if (!f) return '';
+    return '<a class="row" href="#/f/' + encodeURIComponent(p[0]) + (p[1] ? '/' + p[1] : '') + '"><span class="c">' + esc(p[0].replace('A321-', '')) + '</span><span class="t">' + esc(l.t) + '</span></a>'; }).join('');
+}
+function sysPage(id, tab) {
+  var s = sysById(id); if (!s) return sysHub();
+  tab = tab || 'ess';
+  var chips = '<nav class="chips">' + SYSTABS.map(function (t) { return '<a class="chip' + (t[0] === tab ? ' on' : '') + '" href="#/sys/' + id + '/' + t[0] + '">' + t[1] + '</a>'; }).join('') + '</nav>';
+  var lim = ((D.decks.filter(function (d) { return d.id === 'limms'; })[0] || { cards: [] }).cards).filter(function (c) { return s.lim.indexOf(c.sec) >= 0; });
+  var sx = ((D.decks.filter(function (d) { return d.id === 'sysx'; })[0] || { cards: [] }).cards);
+  var qd = s.quiz ? D.decks.filter(function (d) { return d.id === s.quiz; })[0] : null;
+  var traps = qd ? qd.cards.filter(function (c) { return c.why && c.kind === 'mcq'; }) : [];
+  var mem = s.links.filter(function (l) { return /^MI-/.test(l.h); }), other = s.links.filter(function (l) { return !/^MI-/.test(l.h); });
+  var body = '';
+  if (tab === 'ess') {
+    body = '<div class="note">Synthèse tirée de ce que le site contient déjà sur ce système. La fiche « L’essentiel » rédigée et vérifiée dans le FCOM arrivera avec le mini-cours' + (SYSWAVE[id] ? ' (vague ' + SYSWAVE[id] + ')' : '') + '.</div>' +
+      (lim.length ? '<div class="panel"><h3>Chiffres à savoir</h3>' + lim.slice(0, 10).map(function (c) { return '<div class="kv"><span>' + esc(stripH(c.q)) + '</span><b>' + c.a + '</b></div>'; }).join('') + '</div>' : '') +
+      (traps.length ? '<div class="panel"><h3>Pièges de l’examen annuel</h3>' + traps.map(function (c) { return '<div class="trap"><p>' + esc(c.q) + '</p><b>' + esc(c.opts[c.ok]) + '</b><small>' + esc(c.why) + '</small></div>'; }).join('') + '</div>' : '') +
+      (other.length ? '<div class="panel"><h3>Fiches du site sur ce système</h3>' + linkRows(other) + '</div>' : '') +
+      '<div class="panel"><h3>Aller plus loin</h3><div class="tools"><a class="btn alt" href="#/sys/' + id + '/cours">Cours complet (' + nSlides(s.lessons) + ' diapos)</a>' + (s.quiz ? '<a class="btn alt" href="#/quiz/' + s.quiz + '">Quiz (' + s.nq + ')</a>' : '') + '</div></div>';
+  } else if (tab === 'inter') {
+    body = s.cours ? '<div class="panel"><h3>Mini-cours interactif</h3><p>Manipuler le système, provoquer les pannes, voir les conséquences, puis se tester.</p><a class="btn" href="#/cours/' + s.cours + '">Ouvrir le cours ' + esc((D.cours[s.cours] || {}).titre || '') + '</a></div>' +
+      (D.cours[s.cours] ? '<div class="panel"><h3>Modules</h3>' + D.cours[s.cours].modules.map(function (m, i) { return '<a class="row" href="#/cours/' + s.cours + '/' + m.id + '"><span class="c">' + (i + 1) + '</span><span class="t">' + esc(m.titre) + '</span></a>'; }).join('') + '</div>' : '')
+      : '<div class="empty">Mini-cours interactif à venir' + (SYSWAVE[id] ? ' — vague ' + SYSWAVE[id] : '') + '.<br>En attendant : les pannes du Cockpit ECAM et le cours complet.</div>';
+  } else if (tab === 'cours') {
+    body = lessonsHtml(s.lessons, PELNOTE);
+  } else if (tab === 'pannes') {
+    body = (s.sim.length ? '<div class="panel"><h3>Cockpit ECAM — scénarios</h3>' + s.sim.map(function (k) { return '<a class="row" href="#/sim/' + k + '"><span class="c">▶</span><span class="t">' + esc(SYSSIM[k] || k) + '</span></a>'; }).join('') + '</div>' : '<div class="empty">Pas encore de scénario au Cockpit ECAM pour ce système.</div>') +
+      (other.filter(function (l) { return /^(BM|CCQ|SP)-/.test(l.h); }).length ? '<div class="panel"><h3>Briefings simulateur</h3>' + linkRows(other.filter(function (l) { return /^(BM|CCQ|SP)-/.test(l.h); })) + '</div>' : '');
+  } else if (tab === 'lim') {
+    body = (lim.length ? '<div class="panel"><h3>Limitations (Master Sheet)</h3>' + lim.map(function (c) { return '<div class="kv"><span>' + esc(stripH(c.q)) + '<small>' + esc(c.ref || '') + '</small></span><b>' + c.a + '</b></div>'; }).join('') + '<a class="btn alt" href="#/quiz/limms" style="margin-top:10px">Réciter les limitations</a></div>' : '<div class="empty">Pas de limitation propre à ce système dans le Master Sheet.</div>') +
+      (mem.length ? '<div class="panel"><h3>Memory Items liés</h3>' + linkRows(mem) + '</div>' : '');
+  } else if (tab === 'quiz') {
+    body = qd ? '<div class="panel"><h3>' + qd.cards.length + ' questions sur ce système</h3><p>Examen système annuel, Limitations Master Sheet et questions des fiches liées. Ta progression est partagée avec les autres quiz.</p><a class="btn" href="#/quiz/' + qd.id + '">Commencer</a></div>' : '<div class="empty">Pas encore de questions pour ce système.</div>';
+  } else if (tab === 'diff') {
+    var a00 = D.fiches['A321-00'] ? linkRows([{ h: 'A321-00', t: 'A330 → A321 : différences critiques' }]) : '';
+    body = '<div class="panel"><h3>A330 → A321</h3>' + a00 + '</div>' +
+      '<h2 class="lab">A321neo LR Differences (CAE)</h2>' + lessonsHtml(s.neo, '') +
+      (s.a319.length ? '<h2 class="lab">A319 / A321 Differences (CAE)</h2>' + lessonsHtml(s.a319, '') : '');
+  }
+  $app.innerHTML = topbar(s.name, { back: '#/sys', code: s.ata.replace('ATA ', ''), right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) +
+    '<div style="background:' + s.color + ';height:6px"></div>' + chips + '<div class="wrap">' + body + '</div>';
+}
+function pelCourse(id) {
+  var o = sysData().ops.filter(function (x) { return x.id === id; })[0]; if (!o) return espace('ops');
+  $app.innerHTML = topbar(o.name, { back: '#/espace/ops' }) + '<div style="background:' + o.color + ';height:6px"></div><div class="wrap">' +
+    (o.links.length ? '<div class="panel"><h3>Fiches du site</h3>' + linkRows(o.links) + '</div>' : '') + lessonsHtml(o.lessons, PELNOTE.replace(' (avion du cours : A320-214)', '')) + '</div>';
+}
+var COLL_ESPACE = { cmd: 'ops', mx: 'ops', nat: 'ops', etlb: 'ops', rev: 'ops', a321: 'sim', prep: 'sim' };
+function collTile(cid) {
+  var c = D.colls.filter(function (x) { return x.id === cid; })[0]; if (!c) return '';
+  var n = c.sections.reduce(function (a, s) { return a + s.codes.length; }, 0);
+  var bg = { a321: 'linear-gradient(135deg,#0f766e,#1d5fa8)', cmd: 'linear-gradient(135deg,#6d28d9,#1d5fa8)', mx: 'linear-gradient(135deg,#b45309,#1d5fa8)', etlb: 'linear-gradient(135deg,#0369a1,#0b2a55)', prep: 'linear-gradient(135deg,#991b1b,#0f766e)', nat: 'linear-gradient(135deg,#0369a1,#1e3a8a)', rev: 'linear-gradient(135deg,#475569,#1d5fa8)' }[cid] || 'linear-gradient(135deg,#334155,#1d5fa8)';
+  return '<a class="tile" style="background:' + bg + '" href="#/c/' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.sub) + ' · ' + n + ' fiches</span></a>';
+}
+function T(href, bg, b, sp) { return '<a class="tile" style="background:' + bg + '" href="' + href + '"><b>' + b + '</b><span>' + sp + '</span></a>'; }
+var ESPACES = {
+  ops: ['Opérations & commandement', 'MAN EX, commandement, NAT, CPDLC, PBN, FLS, eTLB, mises à jour'],
+  sim: ['Sim & Line Prep', 'Séquence du vol, briefings simulateur, Cockpit ECAM, Memory Items, énergie'],
+  outils: ['Outils', 'Jour de vol, rapports, favoris, quiz, archive']
+};
+function espace(id) {
+  var t = '';
+  if (id === 'ops') {
+    t = collTile('cmd') + collTile('mx') + collTile('nat') + sysData().ops.map(function (o) { return T('#/pel/' + o.id, 'linear-gradient(135deg,' + o.color + ',#0b2a55)', esc(o.name), esc(o.sub) + ' · cours CAE ' + nSlides(o.lessons) + ' diapos'); }).join('') + collTile('etlb') + collTile('rev');
+  } else if (id === 'sim') {
+    t = collTile('prep') + T('#/sim', 'linear-gradient(135deg,#05080b,#1d5fa8)', 'Cockpit ECAM', 'Panneaux, E/WD et SD, 23 scénarios de pannes') +
+      T('#/mem', 'linear-gradient(135deg,#7f1d1d,#b91c1c)', 'Memory Items', 'Apprendre chaque [MEM] et les actions du commandant, puis réciter') + collTile('a321') +
+      T('#/energie', 'linear-gradient(135deg,#0f766e,#0b2a55)', 'Énergie & anticipation', 'Vecteurs · profil · décélération · configuration · drills de calcul mental') +
+      T('#/cours', 'linear-gradient(135deg,#7c3aed,#0b2a55)', 'Cours interactifs', 'Les mini-cours des systèmes (aussi dans chaque page Système)');
+  } else if (id === 'outils') {
+    t = T('#/jour', 'linear-gradient(135deg,#1e3a8a,#7c3aed)', 'Jour de vol', 'Heure de réveil et de départ · trafic en direct · sommeil, sieste, décalage') +
+      T('#/rapport', 'linear-gradient(135deg,#065f46,#0b2a55)', 'Rapport express', 'Dicter un Pilot Report ou un Safety Report · copier dans Icarus · aviser l’ALPA') +
+      T('#/quiz', 'linear-gradient(135deg,#b91c1c,#c2410c)', 'Quiz & révision', 'Tous les paquets de questions · sauvegarde de la progression') +
+      T('#/fav', 'linear-gradient(135deg,#475569,#0b2a55)', 'Favoris', LS.get('fav', []).length + ' fiche(s) marquée(s) ★') +
+      T('#/archive', 'linear-gradient(135deg,#64748b,#334155)', 'Archive', 'Command Course et ses quiz · toujours consultables');
+  } else return home();
+  $app.innerHTML = topbar(ESPACES[id][0], { back: '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap"><div class="tiles">' + t + '</div></div>';
+}
+
 /* ---------- Cours interactif (démo Flight Controls) ---------- */
 var SIMNAMES = { elac: '17 · ELAC 1+2 FAULT', elev: '18 · L+R ELEV FAULT', stab: '19 · STABILIZER JAM', gy: '4 · HYD G+Y SYS LO PR', flaps: 'T3 · FLAPS LOCKED', slats: 'T4 · SLATS LOCKED' };
 function coursData(cid) { return (D.cours || {})[cid || 'fctl']; }
