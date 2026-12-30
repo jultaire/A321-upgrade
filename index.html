@@ -309,7 +309,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '62378e292f';
+var ITER = 310000, VERSION = 'b00b3b401d';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -592,7 +592,7 @@ function home() {
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#1e3a8a,#7c3aed)" href="#/jour"><b>Jour de vol</b><span>Heure de réveil et de départ · trafic en direct · sommeil, sieste, décalage</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#7c3aed,#0b2a55)" href="#/cours"><b>Cours interactifs · démo</b><span>Flight Controls et Fuel : les CBT Pelesys repensés pour nos A321 — manipuler, tester, voler</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#0f766e,#0b2a55)" href="#/energie"><b>Énergie & anticipation</b><span>Vecteurs · profil · décélération · configuration · drills de calcul mental</span></a>';
-  tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Examen système annuel · Memory Items · limitations · séquence · fiches</span></a>';
+  tiles += '<a class="tile" style="background:linear-gradient(135deg,#b91c1c,#c2410c)" href="#/quiz"><b>Quiz & révision</b><span>Memory Items · limitations · séquence · rappel des fiches</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/fav"><b>Favoris</b><span>' + LS.get('fav', []).length + ' fiche(s) marquée(s) ★</span></a>';
   tiles += '<a class="tile" style="background:linear-gradient(135deg,#64748b,#334155)" href="#/archive"><b>Archive</b><span>Command Course et ses quiz · toujours consultables</span></a>';
   var rec = LS.get('recent', []).filter(function (c) { return D.fiches[c]; });
