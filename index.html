@@ -337,7 +337,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'dc8f619df5';
+var ITER = 310000, VERSION = '93869a7ef6';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -613,7 +613,7 @@ function hydrate(root) {
 /* ---------- views ---------- */
 function home() {
   var S = sysData();
-  var tiles = '<a class="tile porte" style="background:linear-gradient(135deg,#0b2a55,#155e75)" href="#/sys"><b>Systèmes A321</b><span>' + S.systems.length + ' systèmes · l’essentiel, mini-cours interactif, cours CAE complet, pannes, limitations, quiz</span></a>' +
+  var tiles = '<a class="tile porte" style="background:linear-gradient(135deg,#0b2a55,#155e75)" href="#/sys"><b>Systèmes A321</b><span>' + S.systems.length + ' systèmes · cours en bref illustré, explorateur interactif, pannes, limitations, quiz</span></a>' +
     '<a class="tile porte" style="background:linear-gradient(135deg,#6d28d9,#1d5fa8)" href="#/espace/ops"><b>Opérations & commandement</b><span>MAN EX · commandement · NAT · CPDLC · PBN · FLS · eTLB · mises à jour</span></a>' +
     '<a class="tile porte" style="background:linear-gradient(135deg,#991b1b,#0f766e)" href="#/espace/sim"><b>Sim & Line Prep</b><span>Séquence du vol · briefings · Cockpit ECAM · Memory Items · SOP · énergie</span></a>' +
     '<a class="tile porte" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/espace/outils"><b>Outils</b><span>Jour de vol · rapport express · favoris · quiz · archive</span></a>';
@@ -1283,7 +1283,7 @@ function nSlides(ls) { return ls.reduce(function (a, l) { return a + l.slides.le
 function sysHub() {
   var S = sysData().systems;
   $app.innerHTML = topbar('Systèmes A321', { back: '#/', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div class="wrap">' +
-    '<div class="note">Un système = une page : l’essentiel, le mini-cours interactif, le cours CAE complet, les pannes du Cockpit ECAM, les limitations et Memory Items, le quiz, les différences A330 / NEO.</div>' +
+    '<div class="note">Un système = une page : le cours en bref illustré, l’explorateur interactif, les pannes du Cockpit ECAM, les limitations et Memory Items, le quiz, les différences A330 / NEO. Les systèmes marqués « Nouveau cours » sont déjà refaits ; les autres suivent.</div>' +
     '<div class="systiles">' + S.map(function (s) {
       var badges = (s.cours || (D.sysx && D.sysx[s.id]) ? '<i class="on">' + (D.sysx && D.sysx[s.id] ? 'Nouveau cours' : 'Interactif') + '</i>' : SYSWAVE[s.id] ? '<i>Mini-cours : vague ' + SYSWAVE[s.id] + '</i>' : '') + (s.sim.length ? '<i>' + s.sim.length + ' panne' + (s.sim.length > 1 ? 's' : '') + '</i>' : '') + (s.nq ? '<i>' + s.nq + ' Q</i>' : '');
       return '<a class="systile" href="#/sys/' + s.id + '" style="border-left-color:' + s.color + '"><small>' + esc(s.ata) + '</small><b>' + esc(s.name) + '</b><span class="bdg">' + badges + '</span></a>';
