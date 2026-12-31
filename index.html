@@ -337,7 +337,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'dc426ee2b5';
+var ITER = 310000, VERSION = '55425c8e43';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -505,7 +505,7 @@ function renderRoute() {
   if (h[0] === 'energie') return energieView();
   if (h[0] === 'sys') return h[1] ? sysPage(h[1], h[2]) : sysHub();
   if (h[0] === 'espace') return espace(h[1]);
-  if (h[0] === 'pel') return pelCourse(h[1]);
+  if (h[0] === 'pel') return pelCourse(h[1], h[2]);
   if (h[0] === 'cours') { var CS = D.cours || {}; if (!h[1]) return coursList(); if (CS[h[1]]) return h[2] ? coursMod(h[1], h[2]) : coursHome(h[1]); return coursMod('fctl', h[1]); }
   home();
 }
@@ -1341,8 +1341,8 @@ function sysPage(id, tab) {
   } else if (tab === 'diff') {
     var a00 = D.fiches['A321-00'] ? linkRows([{ h: 'A321-00', t: 'A330 → A321 : différences critiques' }]) : '';
     body = '<div class="panel"><h3>A330 → A321</h3>' + a00 + '</div>' +
-      '<h2 class="lab">A321neo LR Differences (CAE)</h2>' + lessonsHtml(s.neo, '') +
-      (s.a319.length ? '<h2 class="lab">A319 / A321 Differences (CAE)</h2>' + lessonsHtml(s.a319, '') : '');
+      (D.sysx && D.sysx.diff && window.diffCards && diffCards(D.sysx.diff, id) ? '<h2 class="lab">CEO et NEO sur ce système</h2>' + diffCards(D.sysx.diff, id) : '<div class="note">Pas de différence CEO / NEO notée dans le cours pour ce système.</div>') +
+      '<div class="tools"><a class="btn alt" href="#/pel/diff/inter">Équipement par immatriculation</a><a class="btn alt" href="#/pel/diff">Cours Différences</a></div>';
   }
   $app.innerHTML = topbar(s.name, { back: '#/sys', code: s.ata.replace('ATA ', ''), right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) +
     '<div style="background:' + s.color + ';height:6px"></div>' + chips + '<div class="wrap">' + body + '</div>';
@@ -1350,10 +1350,17 @@ function sysPage(id, tab) {
   if (X && tab === 'inter') { var EXF = window[(X.ex || 'hyd') + 'Explorer']; if (EXF) EXF(document.getElementById('hxbox'), id); var PK = 'sysx-' + id, P = LS.get(PK, {});
     coursQuiz(document.getElementById('cqz'), X.quiz, 'sysx-' + id, function (ok, n) { P.quiz = { ok: ok, n: n }; LS.set(PK, P); document.getElementById('cqend').innerHTML = '<div class="eres ' + (ok >= n * 0.8 ? 'ok' : 'hi') + '"><b class="big">' + ok + ' / ' + n + '</b>' + (ok >= n * 0.8 ? 'Réussi.' : 'Relis les explications des réponses ratées, puis refais l’explorateur.') + '</div>'; }); }
 }
-function pelCourse(id) {
+function pelCourse(id, tab) {
   var o = sysData().ops.filter(function (x) { return x.id === id; })[0]; if (!o) return espace('ops');
-  $app.innerHTML = topbar(o.name, { back: '#/espace/ops' }) + '<div style="background:' + o.color + ';height:6px"></div><div class="wrap">' +
-    (o.links.length ? '<div class="panel"><h3>Fiches du site</h3>' + linkRows(o.links) + '</div>' : '') + lessonsHtml(o.lessons, PELNOTE.replace(' (avion du cours : A320-214)', '')) + '</div>';
+  var X = D.sysx && D.sysx[id]; tab = tab || 'ess';
+  var chips = '<nav class="chips">' + [['ess', 'Cours en bref'], ['inter', 'Interactif'], ['test', 'Test'], ['fiches', 'Fiches liées']].map(function (t) { return '<a class="chip' + (t[0] === tab ? ' on' : '') + '" href="#/pel/' + id + '/' + t[0] + '">' + t[1] + '</a>'; }).join('') + '</nav>';
+  var body = tab === 'inter' ? '<div class="panel"><div id="hxbox"></div></div>' : tab === 'test' ? '<div class="panel"><h3>Test</h3><div id="cqz"></div></div>' :
+    tab === 'fiches' ? '<div class="panel"><h3>Fiches du site</h3>' + linkRows(o.links) + '</div><div class="note">Le texte anglais des ' + nSlides(o.lessons) + ' diapos CAE n’est plus affiché. Il reste dans la recherche du site et sur ton ordinateur (dossier Pelesys-A320-A321).</div>' : sysxLesson(id);
+  $app.innerHTML = topbar(o.name, { back: '#/espace/ops', right: '<a class="ib" href="#/search" aria-label="Rechercher">' + ICON.search + '</a>' }) + '<div style="background:' + o.color + ';height:6px"></div>' + chips + '<div class="wrap">' + body + '</div>';
+  if (tab === 'ess') sysxBind();
+  if (tab === 'inter') { var F = window[X.ex + 'Explorer']; if (F) F(document.getElementById('hxbox'), id); }
+  if (tab === 'test') { var PK = 'sysx-' + id, P = LS.get(PK, {});
+    coursQuiz(document.getElementById('cqz'), X.quiz, PK, function (ok, n) { P.quiz = { ok: ok, n: n }; LS.set(PK, P); document.getElementById('cqend').innerHTML = '<div class="eres ' + (ok >= n * 0.8 ? 'ok' : 'hi') + '"><b class="big">' + ok + ' / ' + n + '</b>' + (ok >= n * 0.8 ? 'Réussi.' : 'Relis les explications des réponses ratées, puis refais l’interactif.') + '</div>'; }); }
 }
 var COLL_ESPACE = { cmd: 'ops', mx: 'ops', nat: 'ops', etlb: 'ops', rev: 'ops', a321: 'sim', prep: 'sim' };
 function collTile(cid) {
@@ -1371,7 +1378,7 @@ var ESPACES = {
 function espace(id) {
   var t = '';
   if (id === 'ops') {
-    t = collTile('cmd') + collTile('mx') + collTile('nat') + sysData().ops.map(function (o) { return T('#/pel/' + o.id, 'linear-gradient(135deg,' + o.color + ',#0b2a55)', esc(o.name), esc(o.sub) + ' · cours CAE ' + nSlides(o.lessons) + ' diapos'); }).join('') + collTile('etlb') + collTile('rev');
+    t = collTile('cmd') + collTile('mx') + collTile('nat') + sysData().ops.map(function (o) { return T('#/pel/' + o.id, 'linear-gradient(135deg,' + o.color + ',#0b2a55)', esc(o.name), esc(o.sub)); }).join('') + collTile('etlb') + collTile('rev');
   } else if (id === 'sim') {
     t = collTile('prep') + T('#/sim', 'linear-gradient(135deg,#05080b,#1d5fa8)', 'Cockpit ECAM', 'Panneaux, E/WD et SD, 23 scénarios de pannes') +
       T('#/mem', 'linear-gradient(135deg,#7f1d1d,#b91c1c)', 'Memory Items', 'Apprendre chaque [MEM] et les actions du commandant, puis réciter') + collTile('a321') +
