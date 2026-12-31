@@ -337,7 +337,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '604f37022e';
+var ITER = 310000, VERSION = '60a49dd351';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -1273,7 +1273,7 @@ function jvBlk(ms) { var m = Math.round(ms / 60000); return Math.floor(m / 60) +
 var SYSSIM = { to: 'T1 · Décollage normal (SOP + FMA)', v1: 'T2 · ENG 1 FAIL à V1', flaps: 'T3 · FLAPS LOCKED à la rentrée', slats: 'T4 · SLATS LOCKED à la rentrée',
   gen1: '1 · GEN 1 FAULT en croisière', gleak: '2 · Fuite hydraulique verte', emer: '3 · ELEC EMER CONFIG', gy: '4 · HYD G+Y SYS LO PR', eng1: '5 · ENG 1 FAIL en croisière',
   fire: '6 · ENG 2 FIRE en croisière', alleng: '7 · ALL ENGINES FAILURE', apufire: '8 · APU FIRE en vol', cargo: '9 · SMOKE FWD CARGO SMOKE', avsmoke: '10 · AVIONICS SMOKE',
-  fuel: '11 · Fuite carburant (pylône ENG 1)', door: '12 · DOOR FWD CARGO puis EXCESS CAB ALT', ra: '13 · DUAL RA FAULT', dcess: '14 · DC ESS BUS FAULT', acess: '15 · AC ESS BUS FAULT',
+  fuel: '11 · Fuite carburant (pylône ENG 1)', imb1: '20 · CCQ-1 : FUEL IMBALANCE', imb2: '21 · Avis carburant en croisière', door: '12 · DOOR FWD CARGO puis EXCESS CAB ALT', ra: '13 · DUAL RA FAULT', dcess: '14 · DC ESS BUS FAULT', acess: '15 · AC ESS BUS FAULT',
   thr: '16 · ENG 1 THR LEVER FAULT', elac: '17 · ELAC 1+2 FAULT en croisière', elev: '18 · L+R ELEV FAULT en croisière', stab: '19 · STABILIZER JAM en croisière' };
 var SYSWAVE = { elec: 1, hyd: 1, pneu: 1, air: 1, eng: 2, lg: 2, nav: 2 };
 var SYSTABS = [['ess', 'L’essentiel'], ['inter', 'Interactif'], ['cours', 'Cours complet'], ['pannes', 'Pannes'], ['lim', 'Limitations & MEM'], ['quiz', 'Quiz'], ['diff', 'A330 → A321 · NEO']];
@@ -1380,7 +1380,7 @@ function espace(id) {
   if (id === 'ops') {
     t = collTile('cmd') + collTile('mx') + collTile('nat') + sysData().ops.map(function (o) { return T('#/pel/' + o.id, 'linear-gradient(135deg,' + o.color + ',#0b2a55)', esc(o.name), esc(o.sub)); }).join('') + collTile('etlb') + collTile('rev');
   } else if (id === 'sim') {
-    t = collTile('prep') + T('#/sim', 'linear-gradient(135deg,#05080b,#1d5fa8)', 'Cockpit ECAM', 'Panneaux, E/WD et SD, 23 scénarios de pannes') +
+    t = collTile('prep') + T('#/sim', 'linear-gradient(135deg,#05080b,#1d5fa8)', 'Cockpit ECAM', 'Panneaux, E/WD et SD, 25 scénarios de pannes') +
       T('#/mem', 'linear-gradient(135deg,#7f1d1d,#b91c1c)', 'Memory Items', 'Apprendre chaque [MEM] et les actions du commandant, puis réciter') + collTile('a321') +
       T('#/energie', 'linear-gradient(135deg,#0f766e,#0b2a55)', 'Énergie & anticipation', 'Vecteurs · profil · décélération · configuration · drills de calcul mental') +
       T('#/cours', 'linear-gradient(135deg,#7c3aed,#0b2a55)', 'Cours interactifs', 'Les mini-cours des systèmes (aussi dans chaque page Système)');
