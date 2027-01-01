@@ -337,7 +337,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'df5e2d03f1';
+var ITER = 310000, VERSION = '61af6c03cb';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -495,6 +495,7 @@ function renderRoute() {
   if (h[0] === 'f') { var sq = (h[2] || '').split('?q='); return fiche(decodeURIComponent(h[1]), sq[0], sq[1] ? decodeURIComponent(sq[1]) : ''); }
   if (h[0] === 'search') return search(h[1]);
   if (h[0] === 'sim') return simView(h[1]);
+  if (h[0] === 'wxr') return wxrView();
   if (h[0] === 'archive') return archive();
   if (h[0] === 'fav') return favs();
   if (h[0] === 'quiz') return h[1] ? deck(h[1]) : quizHome();
@@ -646,6 +647,12 @@ function coll(cid) {
 }
 var OPENS = {};
 var CUR = null;
+var WXF = { 'A321-15': 1, 'A321-16A': 1, 'A321-16B': 1 };
+function wxTabs(cur) { return '<nav class="chips">' + [['#/wxr', 'Simulation', 'sim'], ['#/f/A321-16B', 'Fiche RDR-4000', 'A321-16B'], ['#/f/A321-16A', 'Fiche tilt (CEO)', 'A321-16A'], ['#/f/A321-15', 'Adverse Weather', 'A321-15']].map(function (t) { return '<a class="chip' + (t[2] === cur ? ' on' : '') + '" href="' + t[0] + '">' + t[1] + '</a>'; }).join('') + '</nav>'; }
+function wxrView() {
+  $app.innerHTML = topbar('Radar météo — simulation', { back: '#/f/A321-16B' }) + '<div style="background:#6d28d9;height:6px"></div>' + wxTabs('sim') + '<div class="wrap"><div id="wxbox"></div></div>';
+  if (window.WXR) WXR.mount(document.getElementById('wxbox'));
+}
 function fiche(code, sid, hq) {
   var f = D.fiches[code];
   if (!f) return home();
@@ -660,8 +667,8 @@ function fiche(code, sid, hq) {
   $app.innerHTML = topbar(f.title, { back: '#/c/' + f.coll, code: code.replace('A321-', '').replace('CMD-', ''),
       right: '<button class="ib" id="favb" aria-label="Favori">' + (on ? ICON.starOn : ICON.star) + '</button>' }) +
     '<div style="background:' + s.color + ';color:#fff;padding:6px 14px;font-family:var(--cond);font-weight:800;font-size:18px;letter-spacing:.05em;text-transform:uppercase">' + esc(s.name) + '</div>' +
-    '<nav class="chips" id="chips">' + f.toc.map(function (t) { return '<button class="chip" data-s="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</nav>' +
-    '<div class="wrap"><div class="cardsW" id="cw"><div class="cards" id="cards">' + f.html + '</div></div>' +
+    '<nav class="chips" id="chips">' + (WXF[code] ? '<a class="chip" style="background:#6d28d9;color:#fff" href="#/wxr">Simulation</a>' : '') + f.toc.map(function (t) { return '<button class="chip" data-s="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</nav>' +
+    '<div class="wrap">' + (WXF[code] ? '<a class="btn" style="display:flex;align-items:center;justify-content:center;text-align:center;background:#6d28d9;margin:0 0 12px" href="#/wxr">Simulation : joue avec le radar</a>' : '') + '<div class="cardsW" id="cw"><div class="cards" id="cards">' + f.html + '</div></div>' +
     (f.refs.length ? '<div class="refs"><b>Références :</b> ' + f.refs.map(esc).join(' · ') + '</div>' : '') +
     (hasQ ? '<div class="nav2"><a class="btn" style="background:#b91c1c" href="#/quiz/' + qd.id + '?f=' + encodeURIComponent(code) + '">Réviser cette fiche</a></div>' : '') + myTrk(code) + nav + '</div>';
   document.getElementById('favb').addEventListener('click', function () {
@@ -672,7 +679,7 @@ function fiche(code, sid, hq) {
   var chips = document.getElementById('chips');
   chips.style.top = (document.querySelector('.top').offsetHeight) + 'px';
   chips.addEventListener('click', function (e) {
-    var b = e.target.closest('.chip'); if (!b) return;
+    var b = e.target.closest('.chip'); if (!b || b.tagName === 'A') return;
     var el = document.getElementById(code + '-' + b.getAttribute('data-s'));
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -1382,6 +1389,7 @@ function espace(id) {
   } else if (id === 'sim') {
     t = collTile('prep') + T('#/sim', 'linear-gradient(135deg,#05080b,#1d5fa8)', 'Cockpit ECAM', 'Panneaux, E/WD et SD, 25 scénarios de pannes') +
       T('#/mem', 'linear-gradient(135deg,#7f1d1d,#b91c1c)', 'Memory Items', 'Apprendre chaque [MEM] et les actions du commandant, puis réciter') + collTile('a321') +
+      T('#/wxr', 'linear-gradient(135deg,#4c1d95,#6d28d9)', 'Radar météo', 'Orage en croisière · tilt, gain, modes, PWS · les 4 radars de la flotte') +
       T('#/energie', 'linear-gradient(135deg,#0f766e,#0b2a55)', 'Énergie & anticipation', 'Vecteurs · profil · décélération · configuration · drills de calcul mental') +
       T('#/cours', 'linear-gradient(135deg,#7c3aed,#0b2a55)', 'Cours interactifs', 'Les mini-cours des systèmes (aussi dans chaque page Système)');
   } else if (id === 'outils') {
