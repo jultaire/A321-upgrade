@@ -337,7 +337,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '61af6c03cb';
+var ITER = 310000, VERSION = 'ab8ca03f7d';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -496,6 +496,7 @@ function renderRoute() {
   if (h[0] === 'search') return search(h[1]);
   if (h[0] === 'sim') return simView(h[1]);
   if (h[0] === 'wxr') return wxrView();
+  if (h[0] === 'manuels') return docSearch();
   if (h[0] === 'archive') return archive();
   if (h[0] === 'fav') return favs();
   if (h[0] === 'quiz') return h[1] ? deck(h[1]) : quizHome();
@@ -621,8 +622,8 @@ function home() {
   tiles += '<div class="qrow"><a class="btn" href="#/quiz">Quiz & révision</a><a class="btn alt" href="#/jour">Jour de vol</a><a class="btn alt" href="#/sim">Cockpit ECAM</a></div>';
   var rec = LS.get('recent', []).filter(function (c) { return D.fiches[c]; });
   var dk = document.documentElement.classList.contains('dark');
-  $app.innerHTML = topbar('A321 Captain Upgrade', { right: '<button class="ib" id="themeb" aria-label="Mode nuit">' + (dk ? ICON.sun : ICON.moon) + '</button>' }) + '<div class="wrap"><a class="search" href="#/search">' + ICON.search + '<input readonly placeholder="Rechercher partout : VLE, MedLink, 1,25 %…"></a>' +
-    '<div class="tiles">' + tiles + '</div>' + (rec.length ? '<h2 class="lab">Récemment consultées</h2>' + rec.map(ficheRow).join('') : '') +
+  $app.innerHTML = topbar('A321 Captain Upgrade', { right: '<button class="ib" id="themeb" aria-label="Mode nuit">' + (dk ? ICON.sun : ICON.moon) + '</button>' }) + '<div class="wrap"><a class="search" href="#/search">' + ICON.search + '<input readonly placeholder="Dans mes fiches : VLE, MedLink, 1,25 %…"></a>' +
+    '<div class="tiles"><a class="tile porte" style="background:linear-gradient(135deg,#0f766e,#0b2a55)" href="#/manuels"><b>Recherche manuels</b><span>Trouve la référence : MAN EX · FCOM · FCTM · QRH · MEL · AFM · bulletins · NAT…</span></a>' + tiles + '</div>' + (rec.length ? '<h2 class="lab">Récemment consultées</h2>' + rec.map(ficheRow).join('') : '') +
     '<p style="text-align:center;color:#4a5d78;font-size:14px;margin-top:24px">Aide-mémoire non officiel — contenu du ' + esc(D.built) + ' · v' + VERSION + '<br>Vérifier l’effectivité et les publications applicables.</p></div>';
   document.getElementById('themeb').addEventListener('click', function () {
     var dark = !document.documentElement.classList.contains('dark');
