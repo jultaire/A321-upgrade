@@ -337,7 +337,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = '60143d7c9f';
+var ITER = 310000, VERSION = 'e97156d44c';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -640,7 +640,7 @@ function home() {
   var tiles = '<a class="tile porte" style="background:linear-gradient(135deg,#0b2a55,#155e75)" href="#/sys"><b>Systèmes A321</b><span>' + S.systems.length + ' systèmes · cours en bref illustré, explorateur interactif, pannes, limitations, quiz</span></a>' +
     '<a class="tile porte" style="background:linear-gradient(135deg,#6d28d9,#1d5fa8)" href="#/espace/ops"><b>Opérations & commandement</b><span>MAN EX · commandement · NAT · CPDLC · PBN · FLS · eTLB · mises à jour</span></a>' +
     '<a class="tile porte" style="background:linear-gradient(135deg,#991b1b,#0f766e)" href="#/espace/sim"><b>Sim & Line Prep</b><span>Séquence du vol · briefings · Cockpit ECAM · Memory Items · SOP · énergie</span></a>' +
-    '<a class="tile porte" style="background:linear-gradient(135deg,#7c3aed,#0f766e)" href="#/instr"><b>Instruction</b><span>Récurrent phase 3 · A330 · séquence sim · questions · compétences CBTA</span></a>' +
+    '<a class="tile porte" style="background:linear-gradient(135deg,#7c3aed,#0f766e)" href="#/instr"><b>Instruction</b><span>LOFT 1 · A330 · phase 3 · A321 · feuille de notation CBTA</span></a>' +
     '<a class="tile porte" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/espace/outils"><b>Outils</b><span>Jour de vol · rapport express · favoris · quiz · archive</span></a>';
   tiles += '<div class="qrow"><a class="btn" href="#/quiz">Quiz & révision</a><a class="btn alt" href="#/jour">Jour de vol</a><a class="btn alt" href="#/sim">Cockpit ECAM</a></div>';
   var rec = LS.get('recent', []).filter(function (c) { return D.fiches[c]; });
