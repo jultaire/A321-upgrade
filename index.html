@@ -337,7 +337,7 @@ html.dark #app .sim, html.dark #app .escn, html.dark #app .svgfc, html.dark #app
 <div id="app"><div class="login"><h1>A321<br>Captain<br>Upgrade</h1><p>Chargement…</p></div></div>
 <script>
 'use strict';
-var ITER = 310000, VERSION = 'fdb869b7a4';
+var ITER = 310000, VERSION = 'd12f594be0';
 var D = null, IDX = null, $app = document.getElementById('app');
 function applyTheme() {
   var t = null; try { t = JSON.parse(localStorage.getItem('a321.theme')); } catch (e) {}
@@ -501,7 +501,7 @@ function route() {
 }
 function goRepl(h) { if (h === location.hash) return; REPL = true; location.replace(h); }
 function goBack(parent) { if (NI > 0) history.back(); else goRepl(parent && parent.charAt(0) === '#' ? parent : '#/'); }
-function navBase(h) { var a = String(h).replace(/^#\/?/, '').split('/'); if ((a[0] === 'sys' || a[0] === 'pel' || a[0] === 'instr') && a[1]) return a[0] + '/' + a[1]; return ''; }
+function navBase(h) { var a = String(h).replace(/^#\/?/, '').split('/'); if (a[0] === 'lido') return 'lido'; if ((a[0] === 'sys' || a[0] === 'pel' || a[0] === 'instr') && a[1]) return a[0] + '/' + a[1]; return ''; }
 document.addEventListener('click', function (e) {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey) return;
   var a = e.target.closest && e.target.closest('a[href]'); if (!a) return; var h = a.getAttribute('href');
@@ -519,6 +519,7 @@ function renderRoute() {
   if (h[0] === 'wxr') return wxrView();
   if (h[0] === 'manuels') return docSearch();
   if (h[0] === 'instr') return instrView(h[1], h[2], h[3]);
+  if (h[0] === 'lido') return lidoView(h[1]);
   if (h[0] === 'archive') return archive();
   if (h[0] === 'fav') return favs();
   if (h[0] === 'quiz') return h[1] ? deck(h[1]) : quizHome();
@@ -641,6 +642,7 @@ function home() {
     '<a class="tile porte" style="background:linear-gradient(135deg,#6d28d9,#1d5fa8)" href="#/espace/ops"><b>Opérations & commandement</b><span>MAN EX · commandement · NAT · CPDLC · PBN · FLS · eTLB · mises à jour</span></a>' +
     '<a class="tile porte" style="background:linear-gradient(135deg,#991b1b,#0f766e)" href="#/espace/sim"><b>Sim & Line Prep</b><span>Séquence du vol · briefings · Cockpit ECAM · Memory Items · SOP · énergie</span></a>' +
     '<a class="tile porte" style="background:linear-gradient(135deg,#7c3aed,#0f766e)" href="#/instr"><b>Instruction</b><span>LOFT 1 · A330 · phase 3 · A321 · feuille de notation CBTA</span></a>' +
+    '<a class="tile porte" style="background:linear-gradient(135deg,#1d5fa8,#4c1d95)" href="#/lido"><b>LIDO</b><span>Où trouver quoi · carte du manuel · quiz</span></a>' +
     '<a class="tile porte" style="background:linear-gradient(135deg,#475569,#0b2a55)" href="#/espace/outils"><b>Outils</b><span>Jour de vol · rapport express · favoris · quiz · archive</span></a>';
   tiles += '<div class="qrow"><a class="btn" href="#/quiz">Quiz & révision</a><a class="btn alt" href="#/jour">Jour de vol</a><a class="btn alt" href="#/sim">Cockpit ECAM</a></div>';
   var rec = LS.get('recent', []).filter(function (c) { return D.fiches[c]; });
